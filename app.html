@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>書伴 BookMate 原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 清楚、友善的館務工具
+   IDEA: 圖書館的索書條與借書單
+   PICTURE: 書目卡片、等待估算的大字結果
+   COLOUR and TYPE: 白底、深藍為主、番茄紅點綴；Noto Sans TC
+   LAYOUT: 手機優先單欄，寬螢幕兩欄；頂部一列分頁 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12141c);--card:light-dark(#f4f5f9,#1c1f2b);--line:light-dark(#dfe2ea,#2d3142);--ink:light-dark(#1b1d24,#eceef4);--mute:light-dark(#5c6274,#a3a8b8);--brand:light-dark(#23338a,#8c9cf0);--brand-soft:light-dark(#e6e9f7,#262d52);--hot:light-dark(#c8432f,#f08a74);--ok:light-dark(#1f7a4d,#6fd39f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h2{font-size:clamp(22px,4vw,30px);font-weight:900}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+a{color:var(--brand)}.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}.mute{color:var(--mute)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:500;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#12141c)}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--brand);color:light-dark(#fff,#12141c);border-color:var(--brand)}
+.tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;font-weight:500;white-space:nowrap;background:var(--brand-soft);color:var(--brand)}
+input[type=text],input[type=number],input[type=date],input[type=url],input[type=search],select.in,textarea{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px;width:100%}
+textarea{padding:12px 14px;min-height:72px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;white-space:nowrap;margin-right:auto}.logo small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+#backLink[hidden]{display:none}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav a{flex:none;padding:8px 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+nav a[aria-current=page]{background:var(--brand-soft);color:var(--brand)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(160px);visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);font-size:15px;transition:transform .35s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+@media(max-width:480px){.logo{font-size:16px}.logo small{display:none}.top .btn{min-height:40px;padding:0 12px;font-size:14px}}
+</style>
+<header><div class="wrap">
+  <div class="top">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="5" width="10" height="20" rx="2" fill="#23338a"/><rect x="15" y="8" width="5" height="17" rx="1.5" fill="#e0533d"/><rect x="21.5" y="5" width="5" height="20" rx="1.5" fill="#8c9cf0"/></svg><div>書伴 BookMate<small id="libName">連結：臺北市立圖書館</small></div></div>
+    <a class="btn" id="backLink" href="index.html" hidden>← 專題說明</a>
+  </div>
+  <nav id="nav"><a href="#home">找書</a><a href="#wait">等待估算</a><a href="#shelf">我的書房</a><a href="#picks">智慧書單</a><a href="#club">共讀媒合</a><a href="#admin">館方儀表板</a><a href="#about">資料來源</a></nav>
+</div></header>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+main{padding-block:32px 72px}.view{display:none}.view.on{display:block}
+.lead{margin:6px 0 18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.book{display:flex;gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-align:left;width:100%}
+.book:hover{border-color:var(--brand)}
+.spine{flex:none;width:44px;height:64px;border-radius:4px 8px 8px 4px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;writing-mode:vertical-rl;letter-spacing:2px;overflow:hidden}
+.book b{display:block;font-size:16px}.book .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.why{font-size:13px;color:var(--mute);margin-top:6px}.why mark{background:var(--brand-soft);color:var(--brand);padding:0 4px;border-radius:4px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--mute)}
+</style>
+<main class="wrap">
+<section class="view" id="v-home">
+  <h2>今天想找哪本書？</h2>
+  <p class="lead mute">書目與借閱次數來自臺北市立圖書館公開的 2025 年閱讀報告。每本書都能直接連到圖書館的館藏查詢系統，看真實的館藏與預約狀態。</p>
+  <input id="q" type="search" placeholder="書名、作者或關鍵字" aria-label="搜尋書籍" style="margin-bottom:12px">
+  <div class="chips" id="cats"></div>
+  <div class="list" id="results"></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:8}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(100%,640px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px max(4vw,18px) 28px}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:20px}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.close{float:right;min-width:44px}
+.desc{margin:10px 0;font-size:15px}
+.real{border-left:4px solid var(--ink);padding:6px 12px;margin:12px 0;font-size:14px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+</style>
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div></div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px}
+.form{display:grid;gap:14px}.form label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.result{background:var(--card);border-radius:18px;padding:22px}
+.result .big{font-size:clamp(34px,8vw,52px);font-weight:900;color:var(--brand);line-height:1.1;white-space:nowrap}
+.steps{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+</style>
+<section class="view" id="v-wait">
+  <h2>還要等多久？</h2>
+  <p class="lead mute">把館藏查詢系統上看到的數字填進來，就能估算最晚大約幾天後輪到你。只用你填的真實數字和館方規定計算，不猜測其他人的借閱習慣。</p>
+  <div class="two">
+    <form class="card form" id="waitForm">
+      <label>書名（可不填）<input type="text" id="wTitle" placeholder="例如：原子習慣"></label>
+      <label>你的預約順位<input type="number" id="wRank" min="1" required></label>
+      <label>館內可流通的複本數<input type="number" id="wCopies" min="1" required></label>
+      <label>外借中複本最早的到期日（不知道可留空）<input type="date" id="wDue"></label>
+      <label>每次借期（天）<input type="number" id="wLoan" min="1" required><span class="small mute">依館方規定填寫。北市圖部分熱門書借期為 14 天。</span></label>
+      <label>調撥到取書館的天數<input type="number" id="wTransfer" min="0" value="4"><span class="small mute">北市圖改為每天通閱運送後，預約書調撥約 3 至 4 天。</span></label>
+      <button class="btn pri">估算</button>
+    </form>
+    <div class="result" id="waitOut"><p class="mute">填好左邊的數字後按「估算」。</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-shelf">
+  <h2>我的書房</h2>
+  <p class="lead mute">你自己加入的書和閱讀進度，只存在這台裝置的瀏覽器。讀完的書會成為智慧書單的參考。</p>
+  <div id="myStats" class="row" style="gap:28px;margin-bottom:18px"></div>
+  <div class="card"><div id="mine"></div></div>
+</section>
+
+<section class="view" id="v-picks">
+  <h2>你可能也會喜歡</h2>
+  <p class="lead mute">用一句話說說你想讀什麼。系統把書籍簡介切成詞、用 TF-IDF 加權算相似度；如果你在書房標記讀完過某些書，也會一起參考。</p>
+  <div class="row" style="margin-bottom:10px;align-items:stretch"><textarea id="askText" aria-label="描述想讀的書" style="flex:1 1 320px">最近壓力有點大，想讀溫暖、療癒一點的小說</textarea><button class="btn pri" id="askBtn">幫我找書</button></div>
+  <div class="chips" id="examples"></div>
+  <div class="list" id="pickList"></div>
+</section>
+
+<style>
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0 18px}
+.group{border:2px solid var(--brand);border-radius:18px;padding:18px;margin-top:18px}
+.members{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.mem{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:44px}
+label.opt input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+</style>
+<section class="view" id="v-club">
+  <h2>找人一起讀</h2>
+  <p class="lead mute">填寫興趣與有空的時段，系統會推薦適合的共讀書，並說明正式版怎麼配對。這裡沒有任何預設或虛構的讀者。</p>
+  <p class="small mute" id="clubCount"></p>
+  <div class="card">
+    <label class="opt"><input type="checkbox" id="optin"> 我同意用下面填寫的暱稱、興趣與時段做共讀媒合（預設不勾選）</label>
+    <div class="form" style="margin-top:10px"><label>暱稱（不要用真實姓名）<input type="text" id="nick" maxlength="20"></label></div>
+    <h3 style="margin-top:14px">興趣</h3><div class="chips" id="clubTags" style="margin-top:10px"></div>
+    <h3>有空的時段</h3><div class="slots" id="slots"></div>
+    <div class="row"><select id="branch" class="in" aria-label="常去的分館" style="max-width:280px"></select><button class="btn pri" id="saveBtn">登記並媒合</button><button class="btn" id="delBtn" hidden>刪除我的登記</button></div>
+    <p class="small mute" id="matchMsg"></p>
+  </div>
+  <div id="groupOut"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:16px;padding:16px}.kpi b{display:block;font-size:clamp(24px,5vw,32px);font-weight:900;line-height:1.15;white-space:nowrap}
+.hrow{position:relative;display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.hrow .t{height:16px;background:var(--brand);border-radius:0 4px 4px 0}.hrow .t.hi{background:var(--hot)}.hrow .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrow:hover::after{content:attr(data-v);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12.5px;padding:4px 8px;border-radius:8px;white-space:nowrap;z-index:2}
+.src{font-size:12.5px;color:var(--mute);margin-top:10px}
+</style>
+<section class="view" id="v-admin">
+  <h2>北市圖 35 歲以上讀者借了 72.30% 的書</h2>
+  <p class="lead mute">臺北市立圖書館 2025 年公開統計，可作為採購與空間規劃參考。正式導入後，這一頁會再加上該館自己的即時借還數據。</p>
+  <div class="kpis" id="realKpis"></div>
+  <div class="two">
+    <div class="card"><h3>非文學類借閱前 5 名</h3><div id="realTop"></div><p class="src">來源：臺北市立圖書館 2025 年閱讀報告</p></div>
+    <div class="card"><h3>各年齡層借閱冊數（千冊）</h3><div id="realAge"></div><p class="src">來源：臺北市立圖書館 2025 年閱讀報告</p></div>
+    <div class="card"><h3>智慧圖書館外借冊數（2025 年 5 月）</h3><div id="realSmart"></div><p class="src">來源：臺北市立圖書館 114 年 5 月業務執行成果</p></div>
+    <div class="card"><h3>文學類借閱前 5 名</h3><div id="realLit"></div><p class="src">來源：臺北市立圖書館 2025 年閱讀報告</p></div>
+  </div>
+</section>
+
+<style>.srcs li{margin-bottom:10px}</style>
+<section class="view" id="v-about">
+  <h2>資料來源與連結設定</h2>
+  <p class="lead mute">這個原型沒有任何模擬資料。每一項資料的來源如下。</p>
+  <div class="two">
+    <div class="card"><h3>公開資料</h3><ul class="srcs small">
+      <li>書目、作者與借閱次數：<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/7115080/b8c2b191-5a23-4581-83de-940f039cc99b.pdf">臺北市立圖書館 2025 年閱讀報告</a></li>
+      <li>書籍簡介：我依書籍公開介紹自己寫的摘要；沒把握內容的書就不寫簡介，留白。</li>
+      <li>智慧圖書館外借冊數：<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/21307/3411355/90a019aa-8234-476b-9940-2fd894687a30.pdf">北市圖 114 年 5 月業務執行成果</a></li>
+      <li>《蛤蟆先生去看心理師》2024 年電子書閱讀數：<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/7115080/5da66579-c9ba-44a7-9968-bc5f7ae1b1e5.pdf">北市圖 2024 年閱讀報告</a></li>
+      <li>《被討厭的勇氣》《如何閱讀一本書》全國排行紀錄：<a href="https://udn.com/news/story/6885/9459289">聯合新聞網報導國圖 114 年臺灣閱讀風貌</a></li>
+      <li>《天鵝與蝙蝠》《獅子的點心》：<a href="https://udn.com/news/story/6885/8513154">國立臺灣圖書館 113 年借閱排行榜報導</a></li>
+      <li>熱門書借期與調撥天數：<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/8905823/e4a0c60c-6e16-484d-b623-67dca6975033.pdf">北市圖館訊 36 卷 4 期</a></li></ul></div>
+    <div class="card"><h3>使用者自己提供的資料</h3><ul class="srcs small">
+      <li>等待估算：使用者從館藏查詢系統看到的順位、複本數與到期日</li>
+      <li>我的書房：使用者自己加入的書與進度，只存在這台裝置</li>
+      <li>共讀媒合：讀者自己填的暱稱、興趣與時段（展示版只存在讀者自己的裝置）</li>
+      <li>書籍簡介為本專題自行撰寫的內容摘要，用於文字相似度計算</li>
+      <li>每本書的即時館藏狀態需館方授權才能串接，原型改為連到館藏查詢系統，不自行編造。</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>連結的圖書館</h3><p class="small mute">可改成學校圖書館的館藏查詢網址。設定只存在這台裝置的瀏覽器。</p>
+    <form class="form" id="cfg" style="max-width:560px"><input type="text" id="cfgName" aria-label="圖書館名稱"><input type="url" id="cfgUrl" aria-label="館藏查詢網址"><div class="row"><button class="btn pri">儲存</button><button type="button" class="btn" id="cfgReset">恢復北市圖</button></div></form></div>
+</section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('zh-TW');
+const COLORS = ['#23338a','#c8432f','#1f7a4d','#7a4fb3','#b7791f','#2b7a99'];
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const DEFAULT_LIB = {name:'臺北市立圖書館', url:'https://book.tpml.edu.tw/'};
+let lib = store.get('bm-lib', DEFAULT_LIB); if (!lib || !lib.name || !lib.url) lib = DEFAULT_LIB;
+const toast = msg => { const t=$('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 3200); };
+
+const books = [{"title": "世界上最透明的故事", "author": "杉井光", "cat": "文學", "tags": ["小說", "推理", "驚喜"], "desc": "過世作家留下的遺稿藏著只有紙本書才做得到的機關，兒子為了找出父親的祕密一路追查，結局翻轉讀者對書本的想像。", "real": "2025 北市圖文學類借閱第 1 名・1,651 次"}, {"title": "不便利的便利店", "author": "金浩然", "cat": "文學", "tags": ["小說", "溫暖", "療癒"], "desc": "首爾一間生意冷清的便利店請來失憶的遊民當夜班店員，客人和鄰居的煩惱在他笨拙的關心下一個個被化解，是溫暖療癒的社區故事。", "real": "2025 北市圖文學類借閱第 2 名・1,513 次；電子書閱讀第 2 名・13,272 次"}, {"title": "不便利的便利店 2", "author": "金浩然", "cat": "文學", "tags": ["小說", "溫暖", "療癒"], "desc": "便利店換了新的夜班店員，延續上一集街坊人物互相扶持的溫暖故事，談失敗、家人與重新開始。", "real": "2025 北市圖文學類借閱第 3 名・1,172 次"}, {"title": "解憂雜貨店", "author": "東野圭吾", "cat": "文學", "tags": ["小說", "溫暖", "奇幻"], "desc": "一間廢棄雜貨店能收到來自過去的煩惱信，三個小偷試著回信，意外串起不同年代的人生與親情。", "real": "2025 北市圖文學類借閱第 4 名・1,068 次"}, {"title": "臺灣漫遊錄", "author": "楊双子", "cat": "文學", "tags": ["小說", "歷史", "美食"], "desc": "日治時期一位日本女作家來臺灣旅行演講，跟著臺灣通譯吃遍各地料理，在美食與旅程中看見兩人身分的距離。", "real": "2025 北市圖文學類借閱第 5 名・1,066 次"}, {"title": "持續買進", "author": "Nick Maggiulli", "cat": "商管", "tags": ["理財", "投資", "數據"], "desc": "用大量資料說明長期定期投入市場為什麼比挑時機進場更可靠，也談儲蓄比例、資產配置和什麼時候該花錢。", "real": "2025 北市圖非文學類借閱第 1 名・1,866 次；電子書閱讀第 6 名・10,325 次"}, {"title": "別對每件事都有反應", "author": "枡野俊明", "cat": "心理", "tags": ["心靈", "療癒", "自我成長"], "desc": "禪僧用一則則簡短的日常練習，教人不被小事牽動情緒，學會放下過度反應，讓心保持平穩。", "real": "2025 北市圖非文學類借閱第 2 名・1,792 次"}, {"title": "別把你的錢留到死", "author": "Bill Perkins", "cat": "商管", "tags": ["理財", "人生規劃", "退休"], "desc": "主張把金錢換成人生各階段的體驗，與其拚命存到老，不如規劃好什麼年紀該花在什麼地方。", "real": "2025 北市圖非文學類借閱第 3 名・1,706 次"}, {"title": "原子習慣", "author": "James Clear", "cat": "商管", "tags": ["習慣", "自我成長", "效率"], "desc": "把大目標拆成每天一點點的小改變，用提示、渴望、回應、獎賞四個步驟說明好習慣怎麼養成、壞習慣怎麼戒掉。", "real": "2025 北市圖非文學類借閱第 4 名・1,686 次；電子書閱讀 11,293 次"}, {"title": "我可能錯了", "author": "Björn Natthiko Lindeblad", "cat": "心理", "tags": ["心靈", "療癒", "人生"], "desc": "前瑞典森林僧人回顧出家十七年、還俗與罹患漸凍症的經歷，分享放下執著、接受人生不確定的體悟。", "real": "2025 北市圖非文學類借閱第 5 名・1,673 次；電子書閱讀第 3 名・11,297 次"}, {"title": "納瓦爾寶典", "author": "Eric Jorgenson", "cat": "商管", "tags": ["理財", "思考", "人生"], "desc": "整理矽谷投資人納瓦爾對財富、判斷力與快樂的看法，談如何靠專長與槓桿累積財富，同時活得自在。", "real": "2025 北市圖電子書閱讀第 1 名・15,296 次；非文學類借閱第 13 名・1,313 次"}, {"title": "底層邏輯", "author": "劉潤", "cat": "商管", "tags": ["思考", "商業", "決策"], "desc": "用商業與日常案例說明看清事情本質的思考方法，練習在複雜狀況裡找出不變的規律。", "real": "2025 北市圖非文學類借閱第 10 名・1,418 次；電子書閱讀第 5 名・10,345 次"}, {"title": "被討厭的勇氣", "author": "岸見一郎、古賀史健", "cat": "心理", "tags": ["心理學", "人際", "自我成長"], "desc": "以哲學家和青年的五夜對話介紹阿德勒心理學，談課題分離、人際關係的煩惱和擁有被討厭的勇氣。", "real": "2025 北市圖電子書閱讀第 9 名・7,508 次；全國公共圖書館借閱排行 5 度榜首"}, {"title": "如何閱讀一本書", "author": "莫提默．艾德勒", "cat": "總類", "tags": ["閱讀", "學習方法"], "desc": "把閱讀分成基礎、檢視、分析、主題四個層次，教人主動提問、做筆記，真正讀懂一本書。", "real": "全國公共圖書館借閱排行累計入榜 10 次"}, {"title": "蛤蟆先生去看心理師", "author": "羅伯．狄保德", "cat": "心理", "tags": ["心理學", "療癒", "諮商"], "desc": "憂鬱的蛤蟆在朋友勸說下接受十次心理諮商，用童話角色帶出溝通分析的心理學概念，陪讀者理解自己的情緒。", "real": "2025 北市圖非文學類借閱第 8 名・1,522 次；2024 電子書閱讀第 1 名・19,399 次"}, {"title": "快思慢想", "author": "康納曼", "cat": "心理", "tags": ["心理學", "思考", "決策"], "desc": "介紹大腦直覺反應的快系統與費力思考的慢系統，說明人在判斷與決策時常犯的偏誤。", "real": ""}, {"title": "人類大歷史", "author": "哈拉瑞", "cat": "社科", "tags": ["歷史", "人類學", "思考"], "desc": "從認知革命、農業革命到科學革命，回顧智人如何從普通動物變成地球的主宰，以及代價是什麼。", "real": ""}, {"title": "天鵝與蝙蝠", "author": "東野圭吾", "cat": "文學", "tags": ["小說", "推理"], "desc": "律師命案多年後真相再度浮現，加害者的兒子與被害者的女兒聯手追查，從兩邊家屬的視角看人性。", "real": "國立臺灣圖書館 113 年借閱前 20 名"}, {"title": "獅子的點心", "author": "小川糸", "cat": "文學", "tags": ["小說", "療癒", "生死"], "desc": "罹癌的年輕女子搬到海島上的安寧病房，每週日的點心時間串起回憶，溫柔地談告別與活著。", "real": "國立臺灣圖書館 113 年借閱前 20 名"}, {"title": "嫌疑犯X的獻身", "author": "東野圭吾", "cat": "文學", "tags": ["小說", "推理", "經典"], "desc": "數學老師為鄰居母女掩蓋命案，設下精密的詭計，和物理學家同學展開一場邏輯對決。", "real": ""}, {"title": "小王子", "author": "聖修伯里", "cat": "文學", "tags": ["經典", "童話", "溫暖"], "desc": "迫降沙漠的飛行員遇見來自小星球的王子，聽他講玫瑰與狐狸的故事，談愛、責任與長大後忘記的事。", "real": ""}, {"title": "挪威的森林", "author": "村上春樹", "cat": "文學", "tags": ["小說", "經典", "青春"], "desc": "中年男子聽到一首歌，回想起大學時代在東京的愛情、友情與失去。", "real": ""}, {"title": "Deep Work 深度工作力", "author": "Cal Newport", "cat": "商管", "tags": ["效率", "專注", "學習方法"], "desc": "說明在充滿通知與分心的時代，如何培養長時間專注的能力，並設計讓自己能深度工作的規則。", "real": ""}, {"title": "設計的心理學", "author": "唐納．諾曼", "cat": "藝術", "tags": ["設計", "心理學", "思考"], "desc": "從門把、開關、爐台等日常物品，說明好設計如何讓人一看就會用，壞設計又為什麼讓人出錯。", "real": ""}, {"title": "人生4千個禮拜", "author": "Oliver Burkeman", "cat": "商管", "tags": ["時間管理", "哲學", "人生"], "desc": "人生大約只有四千週，與其追求更高的效率塞滿行程，不如接受時間有限，選擇真正重要的事。", "real": ""}, {"title": "Python 自動化的樂趣", "author": "Al Sweigart", "cat": "電腦", "tags": ["程式", "自學", "效率"], "desc": "從零開始學 Python 程式，寫小工具自動處理檔案、試算表、網頁與郵件等重複的工作。", "real": ""}, {"title": "AI 2041", "author": "李開復、陳楸帆", "cat": "電腦", "tags": ["人工智慧", "未來", "小說"], "desc": "十篇科幻短篇小說搭配技術解說，想像人工智慧二十年後如何改變教育、醫療、工作與人際關係。", "real": ""}, {"title": "仙靈傳奇 1：詩魂", "author": "陳郁如", "cat": "文學", "tags": ["小說", "奇幻", "詩詞"], "desc": "把中國古典詩詞融入冒險情節的華文奇幻小說，系列第一集。", "real": "2025 北市圖文學類借閱第 6 名・960 次"}, {"title": "媽媽的每一天", "author": "高木直子", "cat": "文學", "tags": ["圖文", "親子", "溫暖"], "desc": "日本圖文作家高木直子記錄當新手媽媽、照顧女兒的日常。", "real": "2025 北市圖文學類借閱第 7 名・957 次"}, {"title": "再來一碗", "author": "高木直子", "cat": "文學", "tags": ["圖文", "美食", "親子"], "desc": "高木直子一家三口的家常料理與吃飯日常，用圖文記錄。", "real": "2025 北市圖文學類借閱第 8 名・955 次"}, {"title": "已經不是一個人", "author": "高木直子", "cat": "文學", "tags": ["圖文", "婚姻", "溫暖"], "desc": "高木直子畫下四十歲前後認識另一半、開始兩人生活的經過。", "real": "2025 北市圖文學類借閱第 9 名・951 次"}, {"title": "進烤箱的好日子", "author": "李佳穎", "cat": "文學", "tags": ["散文"], "desc": "", "real": "2025 北市圖文學類借閱第 10 名・848 次"}, {"title": "老派少女購物路線", "author": "洪愛珠", "cat": "文學", "tags": ["散文", "美食", "家族"], "desc": "從大稻埕的南北貨與外婆、母親的家常菜，寫家族記憶與老臺北生活的散文集。", "real": "2025 北市圖文學類借閱第 11 名・837 次"}, {"title": "山茶花文具店", "author": "小川糸", "cat": "文學", "tags": ["小說", "療癒", "溫暖"], "desc": "在鎌倉經營文具店、替人代筆寫信的女子，透過一封封信接觸不同的人生。", "real": "2025 北市圖文學類借閱第 12 名・764 次"}, {"title": "便當實驗室開張", "author": "高木直子", "cat": "文學", "tags": ["圖文", "美食", "親子"], "desc": "高木直子每天替家人做便當的過程與心得。", "real": "2025 北市圖文學類借閱第 13 名・757 次"}, {"title": "養心 卷壹：消失的生死玦", "author": "陳郁如", "cat": "文學", "tags": ["小說", "奇幻"], "desc": "陳郁如另一套華文奇幻小說系列的第一卷。", "real": "2025 北市圖文學類借閱第 14 名・740 次"}, {"title": "一個人做飯好好吃", "author": "高木直子", "cat": "文學", "tags": ["圖文", "美食"], "desc": "高木直子獨居時自己下廚的簡單料理與生活。", "real": "2025 北市圖文學類借閱第 15 名・731 次"}, {"title": "家弒服務", "author": "Freida McFadden", "cat": "文學", "tags": ["小說", "驚悚", "懸疑"], "desc": "有前科的女子到富裕人家當幫傭，漸漸發現這個家庭隱藏的祕密，是一本心理驚悚小說。", "real": "2025 北市圖文學類借閱第 16 名・721 次"}, {"title": "小提琴家", "author": "Tess Gerritsen", "cat": "文學", "tags": ["小說", "驚悚", "音樂"], "desc": "小提琴家演奏一首來歷不明的古老樂曲後，女兒開始出現異常，她決定追查樂譜的來源。", "real": "2025 北市圖文學類借閱第 17 名・716 次"}, {"title": "讀懂古人的痛，就能跳過現代的坑", "author": "林俐君（綠君麻麻）", "cat": "文學", "tags": ["經典", "歷史", "國學"], "desc": "用輕鬆幽默的方式解讀國學經典，從古人的處境對照現代生活。", "real": "2025 北市圖文學類借閱第 18 名・710 次"}, {"title": "和魔女共度的七天", "author": "東野圭吾", "cat": "文學", "tags": ["小說", "推理"], "desc": "「拉普拉斯的魔女」系列，少年和一位能預測現象的女子一起追查父親的死因。", "real": "2025 北市圖文學類借閱第 19 名・708 次"}, {"title": "你殺了誰", "author": "東野圭吾", "cat": "文學", "tags": ["小說", "推理"], "desc": "加賀恭一郎系列，別墅區發生連續殺人案後，遺屬們聚在一起重建當晚的經過。", "real": "2025 北市圖文學類借閱第 20 名・691 次"}, {"title": "老公怎麼還不去死", "author": "小林美希", "cat": "社科", "tags": ["婚姻", "社會", "女性"], "desc": "日本記者採訪多位對婚姻失望的妻子，寫出家務、育兒與夫妻關係的現實。", "real": "2025 北市圖非文學類借閱第 6 名・1565 次"}, {"title": "如果歷史是一群喵", "author": "肥志", "cat": "社科", "tags": ["歷史", "漫畫", "圖文"], "desc": "用貓咪角色演出中國歷史故事的漫畫。", "real": "2025 北市圖非文學類借閱第 7 名・1539 次"}, {"title": "蔡康永的情商課", "author": "蔡康永", "cat": "心理", "tags": ["情商", "人際", "自我成長"], "desc": "蔡康永用短篇文字談情緒、人際相處與接納自己，系列第一本。", "real": "2025 北市圖非文學類借閱第 10 名・1418 次"}, {"title": "蔡康永的情商課 2", "author": "蔡康永", "cat": "心理", "tags": ["情商", "人際", "自我成長"], "desc": "情商課系列第二本，延續談情緒與人際。", "real": "2025 北市圖非文學類借閱第 12 名・1386 次"}, {"title": "蔡康永的情商課 3", "author": "蔡康永", "cat": "心理", "tags": ["情商", "人際", "自我成長"], "desc": "情商課系列第三本，延續談情緒與人際。", "real": "2025 北市圖非文學類借閱第 9 名・1511 次"}, {"title": "阿甘投資法", "author": "闕又上", "cat": "商管", "tags": ["理財", "投資"], "desc": "主張不看盤、不選股、不挑買點，用長期投入的方式穩健投資。", "real": "2025 北市圖非文學類借閱第 14 名・1220 次"}, {"title": "世界上最神奇的 24 堂課", "author": "Charles Haanel", "cat": "心理", "tags": ["心靈", "自我成長"], "desc": "二十世紀初寫成的心智訓練課程，談想法如何影響行動與成就。", "real": "2025 北市圖非文學類借閱第 15 名・1147 次"}, {"title": "重啟人生", "author": "Arthur C. Brooks", "cat": "心理", "tags": ["人生", "人生規劃", "心理學"], "desc": "哈佛教授談中年之後能力的轉變，以及怎麼把人生下半場過得有意義。", "real": "2025 北市圖非文學類借閱第 16 名・1143 次"}, {"title": "說話可以犀利，但要帶點「甜」！", "author": "何亞歌", "cat": "心理", "tags": ["溝通", "人際"], "desc": "", "real": "2025 北市圖非文學類借閱第 17 名・1098 次"}, {"title": "錢先花光，還是命先沒了？", "author": "小梶沙羅", "cat": "商管", "tags": ["理財", "退休"], "desc": "", "real": "2025 北市圖非文學類借閱第 18 名・1079 次"}, {"title": "致富心態", "author": "Morgan Housel", "cat": "商管", "tags": ["理財", "心理學", "投資"], "desc": "用一則則短篇故事說明，財富的累積和行為、心態的關係比和聰明才智更大。", "real": "2025 北市圖非文學類借閱第 19 名・1070 次"}, {"title": "女兒是吸收媽媽情緒長大的", "author": "朴又蘭", "cat": "心理", "tags": ["親子", "心理學", "情緒"], "desc": "韓國心理諮商師談母女關係中，母親的情緒如何影響女兒的成長。", "real": "2025 北市圖非文學類借閱第 20 名・1035 次"}].map((b,i) => ({...b, id:i, color:COLORS[i % COLORS.length]}));
+
+/* 文字分析：中文二元組 + TF-IDF + 餘弦相似度 */
+const STOP = new Set('的了是在和與也就都而及或一個這那讓把被為從到用對有沒不很更最會能可以如何什麼'.split(''));
+const toks = text => { const out = []; for (const seg of text.toLowerCase().match(/[一-鿿]+|[a-z0-9]+/g) || []) { if (/^[a-z0-9]+$/.test(seg)) { out.push(seg); continue; } const c = [...seg].filter(ch => !STOP.has(ch)); for (let k=0;k<c.length-1;k++) out.push(c[k]+c[k+1]); if (c.length === 1) out.push(c[0]); } return out; };
+const docText = b => `${b.title} ${b.tags.join(' ')} ${b.tags.join(' ')} ${b.cat} ${b.desc}`;
+const DF = new Map(); books.forEach(b => new Set(toks(docText(b))).forEach(t => DF.set(t, (DF.get(t)||0)+1)));
+const idf = t => Math.log((books.length + 1) / ((DF.get(t)||0) + 1)) + 1;
+const vec = text => { const tf = new Map(); toks(text).forEach(t => tf.set(t,(tf.get(t)||0)+1)); const v = new Map(); let norm = 0; tf.forEach((c,t) => { if (!DF.has(t)) return; const w = (1 + Math.log(c)) * idf(t); v.set(t,w); norm += w*w; }); norm = Math.sqrt(norm) || 1; v.forEach((w,t) => v.set(t, w/norm)); return v; };
+const cos = (a,b) => { let s = 0; a.forEach((w,t) => { if (b.has(t)) s += w*b.get(t); }); return s; };
+books.forEach(b => b.v = vec(docText(b)));
+const topTerms = (a,b,bk) => { const hits = [...a.keys()].filter(t => b.has(t)).sort((x,y) => a.get(y)*b.get(y) - a.get(x)*b.get(x)); const out = []; for (const t of hits) { const tag = bk && bk.tags.find(g => g.includes(t)); const w = tag || t; if (!out.includes(w) && !out.some(o => o.includes(w))) out.push(w); if (out.length === 4) break; } return out; };
+
+/* 我的書房（只存在這台裝置） */
+let mine = store.get('bm-mine', []).filter(m => books[m.id]);
+const saveMine = () => store.set('bm-mine', mine);
+const inMine = id => mine.find(m => m.id === id);
+
+/* 找書 */
+const CATS = ['全部','借閱排行', ...new Set(books.map(b=>b.cat))]; let cat = '全部';
+const card = (b, extra='') => `<button class="book" data-id="${b.id}"><div class="spine" style="background:${b.color}">${esc(b.title.slice(0,4))}</div><div><b>${esc(b.title)}</b><div class="meta">${esc(b.author)}・${esc(b.cat)}</div>${b.real ? '<span class="tag">有公開借閱紀錄</span>' : ''}${extra}</div></button>`;
+const renderHome = () => {
+  $('#cats').innerHTML = CATS.map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  const q = $('#q').value.trim().toLowerCase();
+  const list = books.filter(b => (cat==='全部' || (cat==='借閱排行' ? b.real : b.cat===cat)) && (!q || (b.title+b.author+b.tags.join('')+b.desc).toLowerCase().includes(q)));
+  $('#results').innerHTML = list.length ? list.map(b => card(b)).join('') : '<p class="empty">找不到符合的書。試試「智慧書單」，用一句話描述你想讀的內容。</p>';
+};
+$('#q').addEventListener('input', renderHome);
+$('#cats').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; renderHome(); } });
+document.addEventListener('click', e => { const b = e.target.closest('.book'); if (b) openBook(+b.dataset.id); });
+
+/* 書籍詳細 */
+let current = 0;
+const openBook = id => {
+  current = id; const b = books[id];
+  const similar = books.filter(x => x.id !== id).map(x => ({x, s:cos(b.v,x.v)})).sort((p,q)=>q.s-p.s).slice(0,3);
+  $('#panel').innerHTML = `<button class="btn close" id="closeBtn" aria-label="關閉">✕</button><div class="mute small">${esc(b.cat)}・${esc(b.tags.join('、'))}</div><h2 id="dTitle" style="margin:4px 0">${esc(b.title)}</h2><div class="mute">${esc(b.author)}</div>
+   <p class="desc">${b.desc ? esc(b.desc) : '<span class="mute">這本書我還沒整理簡介，可以到館藏查詢系統看出版社提供的內容簡介。</span>'}</p>${b.real ? `<div class="real">${esc(b.real)}</div>` : ''}
+   <div class="row"><a class="btn pri" id="opac" href="${esc(lib.url)}">到${esc(lib.name)}查館藏與預約 ↗</a><button class="btn" id="toWait">估算等待時間</button><button class="btn" id="addMine">${inMine(id) ? '已在我的書房' : '加入我的書房'}</button></div>
+   <p class="small mute">按下查館藏會複製書名並開啟館藏查詢系統，貼上即可搜尋；系統上的順位、複本數與到期日，可以帶到「等待估算」計算。</p>
+   <h3 style="margin-top:18px">簡介相近的書</h3>${similar.map(({x,s}) => `<div class="item"><button class="book" data-id="${x.id}" style="border:0;padding:0"><div><b>${esc(x.title)}</b><div class="why">相似度 ${s.toFixed(2)}・共同關鍵詞：${topTerms(b.v,x.v,x).map(t=>`<mark>${esc(t)}</mark>`).join(' ') || '－'}</div></div></button></div>`).join('')}`;
+  $('#sheet').classList.add('on'); $('#closeBtn').focus();
+};
+const closeSheet = () => $('#sheet').classList.remove('on');
+$('#sheet').addEventListener('click', e => {
+  if (e.target.id === 'sheet' || e.target.closest('#closeBtn')) closeSheet();
+  if (e.target.closest('#opac')) { try { navigator.clipboard.writeText(books[current].title).catch(()=>{}); } catch (err) {} toast(`已複製「${books[current].title}」，到館藏查詢頁貼上搜尋`); }
+  if (e.target.id === 'toWait') { closeSheet(); $('#wTitle').value = books[current].title; location.hash = 'wait'; $('#wRank').focus(); }
+  if (e.target.id === 'addMine' && !inMine(current)) { mine.push({id:current, progress:0, added:new Date().toISOString().slice(0,10)}); saveMine(); renderShelf(); e.target.textContent = '已在我的書房'; toast(`已把《${books[current].title}》加入我的書房`); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* 等待估算：只用使用者填的真實數字與館方規定 */
+const localToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+$('#waitForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const rank = +$('#wRank').value, copies = +$('#wCopies').value, loan = +$('#wLoan').value, transfer = +$('#wTransfer').value || 0;
+  if (!(rank >= 1 && copies >= 1 && loan >= 1)) { toast('請填順位、複本數與借期'); return; }
+  const dueStr = $('#wDue').value;
+  let first;
+  if (dueStr) { const [y,m,d] = dueStr.split('-').map(Number); first = Math.max(0, Math.round((new Date(y, m-1, d) - localToday()) / 864e5)); }
+  else first = loan;
+  const rounds = Math.ceil(rank / copies);
+  const latest = first + (rounds - 1) * loan + transfer;
+  const t = $('#wTitle').value.trim();
+  $('#waitOut').innerHTML = `<div class="mute small">${t ? `《${esc(t)}》・` : ''}第 ${rank} 位・${copies} 本複本</div><div class="big">最晚約 ${latest} 天</div><p style="margin:8px 0 0">如果前面的人都借滿才還，大約 ${latest} 天後輪到你；有人提早還書就會更快。</p>
+   <ol class="steps"><li>要輪 ${rounds} 輪（${rank} ÷ ${copies}，無條件進位）</li><li>第一輪：${dueStr ? `最早到期的一本還有 ${first} 天` : `不知道到期日，以一整個借期 ${loan} 天計`}</li><li>之後每輪：借期 ${loan} 天 × ${rounds - 1} 輪 = ${(rounds-1)*loan} 天</li><li>加上調撥 ${transfer} 天</li></ol>`;
+});
+$('#wLoan').value = 14;
+
+/* 我的書房 */
+const renderShelf = () => {
+  const done = mine.filter(m => m.progress >= 100).length;
+  $('#myStats').innerHTML = `<div><b style="font-size:30px;font-weight:900">${mine.length}</b> <span class="small mute">本在書房</span></div><div><b style="font-size:30px;font-weight:900">${done}</b> <span class="small mute">本讀完</span></div>`;
+  $('#mine').innerHTML = mine.length ? mine.map((m,i) => { const b = books[m.id]; return `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(b.title)}</b><button class="btn" data-del="${i}" style="min-height:36px;padding:0 12px">移除</button></div><input type="range" min="0" max="100" step="5" value="${m.progress}" data-i="${i}" aria-label="${esc(b.title)} 閱讀進度" style="width:100%;accent-color:var(--brand)"><div class="small mute">已讀 <span id="p${i}">${m.progress}</span>%${m.progress>=100?'・讀完了':''}</div></div>`; }).join('') : '<p class="empty" style="margin:0">書房還是空的。到「找書」點一本書，按「加入我的書房」。</p>';
+};
+$('#mine').addEventListener('input', e => { const i = e.target.dataset.i; if (i === undefined) return; mine[+i].progress = +e.target.value; $('#p'+i).textContent = e.target.value; });
+$('#mine').addEventListener('change', e => { if (e.target.dataset.i === undefined) return; saveMine(); renderShelf(); renderPicks(); });
+$('#mine').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (!d) return; mine.splice(+d.dataset.del, 1); saveMine(); renderShelf(); renderPicks(); });
+
+/* 智慧書單 */
+const EXAMPLES = ['想學理財但不想看太硬的書','推理小說，最好有反轉','提升專注力、改掉拖延','想了解人工智慧會怎麼改變未來','跟心理學有關、能理解自己的情緒'];
+const renderPicks = () => {
+  $('#examples').innerHTML = EXAMPLES.map(t => `<button class="chip" data-ex="${esc(t)}">${esc(t)}</button>`).join('');
+  const text = $('#askText').value.trim();
+  const readIds = mine.filter(m => m.progress >= 100).map(m => m.id);
+  const seen = new Set(mine.map(m => m.id));
+  const qv = vec(text);
+  const histV = new Map(); readIds.forEach(id => books[id].v.forEach((w,t) => histV.set(t,(histV.get(t)||0) + w/readIds.length)));
+  const useHist = readIds.length > 0;
+  const scored = books.filter(b=>!seen.has(b.id)).map(b => { const sq = text ? cos(qv,b.v) : 0, sh = useHist ? cos(histV,b.v) : 0; const s = text ? (useHist ? 0.75*sq + 0.25*sh : sq) : sh; return {b, s, terms: text ? topTerms(qv,b.v,b) : topTerms(histV,b.v,b)}; }).filter(x=>x.s>0.03).sort((a,c)=>c.s-a.s).slice(0,8);
+  $('#pickList').innerHTML = scored.length ? scored.map(({b,s,terms},i) => card(b, `<div class="why"><b style="display:inline;font-size:13px;color:var(--brand)">${i===0?'最相近・':''}相似度 ${s.toFixed(2)}</b>・關鍵詞 ${terms.map(t=>`<mark>${esc(t)}</mark>`).join(' ')}</div>`)).join('') : '<p class="empty">找不到相近的書，換個說法試試，例如「想讀推理小說」。</p>';
+};
+$('#askBtn').addEventListener('click', renderPicks);
+$('#askText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); renderPicks(); } });
+$('#examples').addEventListener('click', e => { const c = e.target.closest('[data-ex]'); if (c) { $('#askText').value = c.dataset.ex; renderPicks(); } });
+
+/* 共讀媒合（展示版：登記只存在本機，不與他人配對） */
+const ALLTAGS = [...new Set(books.flatMap(b=>b.tags))];
+const SLOTS = ['週一晚上','週二中午','週三晚上','週四中午','週五晚上','週六上午','週六下午','週日下午'];
+const BRANCHES = ['總館','古亭智慧圖書館','東區地下街智慧圖書館','百齡智慧圖書館','太陽圖書館','社子島智慧圖書館','松山機場智慧圖書館'];
+const clubTags = new Set(), mySlots = new Set();
+$('#clubTags').innerHTML = ALLTAGS.map(t => `<button class="chip" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+$('#slots').innerHTML = SLOTS.map(s => `<button class="chip" aria-pressed="false" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+$('#branch').innerHTML = BRANCHES.map(b=>`<option>${esc(b)}</option>`).join('');
+$('#clubTags').addEventListener('click', e => { const c=e.target.closest('[data-t]'); if(!c) return; const t=c.dataset.t; clubTags.has(t)?clubTags.delete(t):clubTags.add(t); c.setAttribute('aria-pressed', clubTags.has(t)); });
+$('#slots').addEventListener('click', e => { const c=e.target.closest('[data-s]'); if(!c) return; const s=c.dataset.s; mySlots.has(s)?mySlots.delete(s):mySlots.add(s); c.setAttribute('aria-pressed', mySlots.has(s)); });
+const clean = d => ({ nick: String(d.nick||'').slice(0,20), tags: (Array.isArray(d.tags)?d.tags:[]).filter(t => ALLTAGS.includes(t)), slots: (Array.isArray(d.slots)?d.slots:[]).filter(s => SLOTS.includes(s)), branch: BRANCHES.includes(d.branch) ? d.branch : BRANCHES[0] });
+let mineEntry = (() => { const v = store.get('bm-club', null); if (!v) return null; const c = clean(v); return c.nick && c.tags.length && c.slots.length ? c : null; })();
+const renderMatch = () => {
+  const me = mineEntry, out = $('#groupOut');
+  $('#clubCount').textContent = '這是展示版：登記只存在你自己的裝置上，不會傳給任何人，也不會和其他人配對。';
+  $('#delBtn').hidden = !me;
+  if (!me) { out.innerHTML = ''; return; }
+  const gv = vec(me.tags.join(' '));
+  const picks = books.map(b => ({b, s: cos(gv,b.v)})).filter(x => x.s > 0).sort((a,c)=>c.s-a.s).slice(0,3);
+  out.innerHTML = `<div class="group"><div class="mute small">你的登記</div><h3 style="font-size:20px;margin:4px 0">${esc(me.nick)}・${esc(me.branch)}</h3>
+<p class="small" style="margin:6px 0">興趣：${me.tags.map(esc).join('、')}<br>時段：${me.slots.map(esc).join('、')}</p>
+${picks.length ? `<p class="small" style="margin:10px 0 4px"><b>依你的興趣，適合當共讀書的是：</b></p><ul class="small" style="margin:0 0 8px;padding-left:20px">${picks.map(p=>`<li>《${esc(p.b.title)}》・相似度 ${p.s.toFixed(2)}</li>`).join('')}</ul>` : ''}
+<p class="small mute" style="margin:10px 0 0">正式版會把登記存到雲端，並依下面的規則配對：</p>
+<ol class="small mute" style="margin:4px 0 0;padding-left:20px"><li>時段至少要有一個相同，否則不配對。</li><li>興趣重疊越多分數越高（重疊的興趣數 ÷ 兩人興趣的總數）。</li><li>常去同一個分館再加 0.3 分。</li><li>取分數最高的 3 到 5 人成一組，選大家最多人有空的時段。</li><li>用小組共同的興趣找出最適合的一本書當共讀書。</li></ol></div>`;
+};
+renderMatch();
+if (mineEntry) { $('#nick').value = mineEntry.nick; $('#branch').value = mineEntry.branch; mineEntry.tags.forEach(t=>{clubTags.add(t); const c=$(`#clubTags [data-t="${CSS.escape(t)}"]`); if(c) c.setAttribute('aria-pressed','true');}); mineEntry.slots.forEach(t=>{mySlots.add(t); const c=$(`#slots [data-s="${CSS.escape(t)}"]`); if(c) c.setAttribute('aria-pressed','true');}); $('#optin').checked = true; }
+$('#saveBtn').addEventListener('click', () => {
+  const msg = $('#matchMsg');
+  if (!$('#optin').checked) { msg.textContent = '請先勾選同意。'; return; }
+  const nick = $('#nick').value.trim();
+  if (!nick || !clubTags.size || !mySlots.size) { msg.textContent = '請填暱稱，並至少選一個興趣和一個時段。'; return; }
+  mineEntry = clean({nick, tags:[...clubTags], slots:[...mySlots], branch: $('#branch').value});
+  store.set('bm-club', mineEntry); msg.textContent = '已登記（存在這台裝置）。'; renderMatch();
+});
+$('#delBtn').addEventListener('click', () => { mineEntry = null; try { localStorage.removeItem('bm-club'); } catch (e) {} $('#matchMsg').textContent = '已刪除你的登記。'; renderMatch(); });
+
+/* 館方儀表板：北市圖公開統計 */
+const REAL_TOP = [['持續買進',1866],['別對每件事都有反應',1792],['別把你的錢留到死',1706],['原子習慣',1686],['我可能錯了',1673]];
+const REAL_LIT = [['世界上最透明的故事',1651],['不便利的便利店',1513],['不便利的便利店 2',1172],['解憂雜貨店',1068],['臺灣漫遊錄',1066]];
+const REAL_AGE = [['學齡前',303],['學童',1551],['青少年',665],['青年',304],['青壯年',893],['壯年 1',3250],['壯年 2',3064],['壯年 3',1589],['銀髮族',1794]];
+const REAL_SMART = [['東區地下街',8183],['太陽圖書館',7558],['古亭',6218],['百齡',2765],['社子島',2739],['松山機場',1406]];
+const hbars = (rows, unit, hiIdx=0) => { const m = Math.max(...rows.map(r=>r[1])); return rows.map((r,i) => `<div class="hrow" data-v="${esc(r[0])}・${fmt(r[1])} ${unit}"><span>${esc(r[0])}</span><div class="t ${i===hiIdx?'hi':''}" style="width:${r[1]/m*100}%"></div><span class="v">${fmt(r[1])}</span></div>`).join(''); };
+$('#realKpis').innerHTML = `<div class="kpi"><span class="small mute">2025 年全年外借</span><b>${fmt(13413178)}</b><span class="small mute">冊</span></div><div class="kpi"><span class="small mute">2025 年全年預約</span><b>${fmt(4127184)}</b><span class="small mute">冊・比 2024 年少 4.33%</span></div><div class="kpi"><span class="small mute">有借閱紀錄的讀者</span><b>${fmt(292426)}</b><span class="small mute">人</span></div><div class="kpi"><span class="small mute">服務據點</span><b>74</b><span class="small mute">處・含 6 所智慧圖書館</span></div>`;
+$('#realTop').innerHTML = hbars(REAL_TOP,'次'); $('#realLit').innerHTML = hbars(REAL_LIT,'次'); $('#realAge').innerHTML = hbars(REAL_AGE,'千冊',5); $('#realSmart').innerHTML = hbars(REAL_SMART,'冊');
+
+/* 連結設定 */
+const renderCfg = () => { $('#cfgName').value = lib.name; $('#cfgUrl').value = lib.url; $('#libName').textContent = `連結：${lib.name}`; };
+$('#cfg').addEventListener('submit', e => { e.preventDefault(); const name = $('#cfgName').value.trim(), url = $('#cfgUrl').value.trim(); if (!name || !/^https:\/\//.test(url)) { toast('請輸入圖書館名稱和 https 開頭的網址'); return; } lib = {name,url}; store.set('bm-lib', lib); renderCfg(); toast(`已改成連結：${name}`); });
+$('#cfgReset').addEventListener('click', () => { lib = DEFAULT_LIB; try { localStorage.removeItem('bm-lib'); } catch (err) {} renderCfg(); toast('已恢復連結臺北市立圖書館'); });
+
+/* 分頁 */
+const VIEWS = ['home','wait','shelf','picks','club','admin','about'];
+const route = () => {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  VIEWS.forEach(x => $('#v-'+x).classList.toggle('on', x === v));
+  document.querySelectorAll('nav a').forEach(a => { if (a.getAttribute('href') === '#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0,0);
+};
+window.addEventListener('hashchange', route);
+try { if (window.self === window.parent) $('#backLink').hidden = false; } catch (e) {}
+renderCfg(); renderHome(); renderShelf(); renderPicks(); route();
+}
+</script>
+</body>
+</html>

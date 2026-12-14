@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智慧圖書館還書與共讀媒合雲端平台｜書伴 BookMate 成果</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: 一份交給老師的期末專題，安靜、像文件
+   IDEA: 桌上攤開的 Word 文件，旁邊放著一支能操作的手機
+   PICTURE: 開頭是可操作的原型手機；下面是白紙排版的書面說明
+   COLOUR and TYPE: 灰色桌面、白紙、深藍標題；內文明體、標題黑體
+   LAYOUT: 寬螢幕左側目錄、中間 A4 紙；手機上單欄 */
+:root{color-scheme:light dark;--desk:light-dark(#e9ebef,#1a1c22);--paper:light-dark(#ffffff,#24272f);--ink:light-dark(#222428,#e8e9ec);--mute:light-dark(#5f6470,#a6abb7);--line:light-dark(#cfd4dc,#3a3e49);--head:light-dark(#1f3a68,#9db7e6);--tint:light-dark(#eef2f8,#2c3140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.9 "Noto Serif TC","PMingLiU",serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--head);line-height:1.35;text-wrap:balance}
+a{color:var(--head)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,56px);align-items:center}
+.top .kicker{font:500 15px/1.5 "Noto Sans TC",sans-serif;color:var(--mute);margin:0 0 10px}
+.top h1{font-size:clamp(28px,4.2vw,44px);margin:0 0 12px}
+.top .sub{font:400 20px/1.6 "Noto Sans TC",sans-serif;margin:0 0 18px}
+.meta{font:15px/1.8 "Noto Sans TC",sans-serif;color:var(--mute);margin:0 0 22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font:700 16px "Noto Sans TC",sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn.pri{background:var(--head);border-color:var(--head);color:var(--paper)}
+.phone{width:340px;height:690px;border:10px solid #1b1d24;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgb(0 0 0/.18)}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.hint{font:13px "Noto Sans TC",sans-serif;color:var(--mute);text-align:center;margin:10px 0 0}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.phonewrap{display:none}}
+</style>
+<header class="top">
+  <div>
+    <p class="kicker">創新智慧雲端物聯服務創業計畫・期末專題（個人組）</p>
+    <h1>智慧圖書館還書與共讀媒合雲端平台</h1>
+    <p class="sub">書伴 BookMate：查得到還要等幾天、書在哪一層、下一本讀什麼，以及跟誰一起讀。</p>
+    <p class="meta">報告人：[姓名]（[學號]）<br>內容：書面說明（本頁下方）＋可操作的手機網頁原型</p>
+    <div class="btns"><a class="btn pri" href="app.html">開啟互動原型（全螢幕）</a><a class="btn" href="#gallery">看原型畫面</a><a class="btn" href="#doc">閱讀書面說明</a></div>
+  </div>
+  <div class="phonewrap"><div class="phone"><iframe src="app.html" title="書伴 BookMate 互動原型"></iframe></div><p class="hint">可以直接在這支手機裡點選操作</p></div>
+</header>
+
+<style>
+.layout{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 72px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+.toc{position:sticky;top:24px;font:14px/1.6 "Noto Sans TC",sans-serif;display:flex;flex-direction:column;gap:2px}
+.toc b{font-size:13px;color:var(--mute);margin-bottom:6px}
+.toc a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px}.toc a:hover{background:var(--paper)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.toc b{width:100%}.toc a{background:var(--paper)}}
+.paper{background:var(--paper);box-shadow:0 2px 10px rgb(0 0 0/.08);padding:clamp(28px,7vw,88px) clamp(20px,7vw,96px);max-width:860px}
+.paper .dochead{text-align:center;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:8px}
+.paper .dochead h1{font-size:28px;margin:0 0 8px;color:var(--ink)}
+.paper .dochead p{margin:0;font:15px/1.8 "Noto Sans TC",sans-serif;color:var(--mute)}
+.paper h2{font-size:24px;margin:2.2em 0 .6em;padding-bottom:6px;border-bottom:2px solid var(--head)}
+.paper h3{font-size:19px;margin:1.8em 0 .5em}
+.paper p{margin:0 0 1em;text-align:justify}
+.paper ul,.paper ol{margin:0 0 1em;padding-left:1.6em}.paper li{margin-bottom:.35em}
+.scroll{overflow-x:auto;margin:0 0 1.2em}
+.paper table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;font-family:"Noto Sans TC",sans-serif}
+.paper th,.paper td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.paper th{background:var(--tint);white-space:nowrap}
+.paper blockquote{margin:0 0 1em;padding:8px 16px;border-left:4px solid var(--line);color:var(--mute)}
+.paper figure{margin:1.4em 0;text-align:center}.paper figure img{max-width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.paper figcaption{font:14px "Noto Sans TC",sans-serif;color:var(--mute);margin-top:6px}
+.paper pre{overflow-x:auto;background:var(--tint);padding:12px 16px;font-size:13px;line-height:1.6;margin:0 0 1em}.paper code{font-family:"Courier New",monospace;font-size:.88em;background:var(--tint);padding:1px 4px;border-radius:4px}.paper pre code{background:none;padding:0}
+.math{overflow-x:auto;margin:0 0 1em;padding:8px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;margin:0 0 1.2em}
+.gallery figure{margin:0}.gallery img{width:100%;aspect-ratio:400/820;object-fit:cover;object-position:top}
+</style>
+<div class="layout">
+  <nav class="toc" aria-label="目錄"><b>目錄</b><a href="#sec1">摘要</a><a href="#sec2">一、緣起</a><a href="#sec3">二、案例介紹</a><a href="#sec4">三、可行性評估與實作原型</a><a href="#sec5">四、結論與未來展望</a><a href="#sec6">參考資料</a></nav>
+  <article class="paper" id="doc">
+    <div class="dochead"><h1>智慧圖書館還書與共讀媒合雲端平台</h1><p>創新智慧雲端物聯服務創業計畫　期末專題書面說明<br>組別：個人組　姓名：[姓名]</p></div>
+    <h2 id="sec1">摘要</h2>
+<p>我想做的是一個用手機網頁就能開的圖書館服務，叫「書伴 BookMate」。讀者可以查到書現在在哪一層架上、排隊排到第幾位、大概還要等幾天，系統也會推薦下一本書，並幫忙找一起讀的人。</p>
+<p>台灣的圖書館其實已經很普及 RFID 自助借還，但這些即時資料多半只停在館方系統裡，讀者看到的還是「外借中」「預約順位 12」這種資訊。我的提案是把 RFID 借還資料接到雲端，再加上預估等待、文字相似度推薦與共讀媒合，讓讀者少等一點、少找一點，也讓館方有數據可以決定要多買哪些書。</p>
+<p>提案階段以 HTML、CSS、JavaScript 做出互動原型，而且完全不使用模擬資料：書目與借閱統計來自臺北市立圖書館的公開報告；每本書的即時館藏狀態需要館方授權才拿得到，所以原型改成直接連到圖書館的館藏查詢系統，等待估算則讓讀者填入在查詢系統上看到的真實數字；共讀媒合只配對真正來登記的讀者。第三章附上實際測試結果。</p>
+<p><strong>關鍵字</strong>：智慧圖書館、RFID、雲端平台、預估等待時間、TF-IDF 推薦、共讀媒合</p>
+<h2 id="sec2">一、緣起</h2>
+<h3 id="sub1">1.1 動機</h3>
+<p>這個題目是從幾個很日常的抱怨開始的。想借的熱門書，查詢系統只寫「外借中，預約 15 人」，到底要等兩週還是兩個月，沒人說得準。好不容易看到「在架上」，跑到書庫照索書號一排一排找，最後發現被放錯層。讀完一本喜歡的書，想找下一本類似的，只能去網路上翻別人的書單，但那些書館內不一定有。</p>
+<p>還有讀書會。系上想辦共讀，海報貼出去兩週，報名的只有三個人，而且時間完全湊不起來。大家其實都有在讀書，只是彼此不知道。</p>
+<p>我發現這些問題背後有一個共同點：圖書館手上其實有很多資料（每本書什麼時候借出、什麼時候還、哪類書最多人排隊），只是這些資料沒有被拿來回答讀者真正想問的事。</p>
+<h3 id="sub2">1.2 問題與需求：目標客群</h3>
+<p>我把使用者分成四群，各自的痛點不太一樣：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>客群</th>
+<th>主要痛點</th>
+<th>他們想要的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大學生、研究生</td>
+<td>指定用書、熱門書被借光；期中期末前書庫找書很花時間</td>
+<td>知道還要等多久、書在哪一排哪一層、到館直接拿</td>
+</tr>
+<tr>
+<td>社區圖書館讀者（上班族、退休族、家長）</td>
+<td>預約後不知道何時到館；不知道該讀什麼</td>
+<td>到書提醒、依興趣推薦館內有的書</td>
+</tr>
+<tr>
+<td>讀書會、共讀社群</td>
+<td>找不到同好、成員時間地點難配合</td>
+<td>自動找到興趣相近、時間可配合的人</td>
+</tr>
+<tr>
+<td>圖書館館員與管理者（付費方）</td>
+<td>採購靠經驗判斷；熱門書複本數不夠；尖峰時段人力調度</td>
+<td>熱門書排行、預約等待長度、借閱尖峰時段等數據</td>
+</tr>
+</tbody>
+</table></div>
+<p>讀者是使用者，但真正付錢的會是圖書館。這一點影響了後面服務模式的設計。</p>
+<p><strong>使用情境</strong></p>
+<p>為了確認功能有對到需求，我替三種使用者各寫了一段情境：</p>
+<ol>
+<li><strong>小涵，大三學生。</strong> 期末報告要用《快思慢想》。正式上線後，她在書伴搜尋就能看到這本書在哪一館、哪一架，到館直接去拿；順手看了「簡介相近的書」，把《設計的心理學》加入我的書房。</li>
+<li><strong>陳先生，上班族。</strong> 想借《持續買進》，在館藏查詢系統預約後，看到自己排第十幾位。他把順位、複本數和最早到期日填進書伴的「等待估算」，知道最晚要等兩個多月，就先改借同類、現在在架的理財書。</li>
+<li><strong>阿哲，研究所讀書會發起人。</strong> 想找人一起讀推理小說，在共讀媒合勾選同意，選「推理、小說」和「週三晚上」後登記。之後有其他讀者登記、條件對得上時，系統列出建議小組和一本大家共同興趣最接近的書。</li>
+</ol>
+<h3 id="sub3">1.3 調查分析：國內外現況</h3>
+<p><strong>國內：RFID 已經很普及，但資訊沒有走到讀者手上</strong></p>
+<p>台灣民眾用圖書館的量其實很大。國家圖書館《114年臺灣閱讀風貌年度報告》指出，全國公共圖書館一年借閱超過 1 億 2,000 萬冊，電子書借閱也超過 1,800 萬冊。單看臺北市立圖書館，2025 年紙本書外借約 1,341 萬冊，服務據點有 74 處，其中包含 6 所智慧圖書館和 9 座 FastBook 全自動借書站。</p>
+<p>硬體方面，各縣市這幾年持續建置 RFID 自助借還書機、預約取書櫃和智慧書架。桃園市已完成全市 41 所圖書館的 RFID 建置，青埔智慧科技圖書館還加入 AI 智慧書牆和尋書導覽系統。AI 的應用也開始出現，例如國資圖的虛擬館員「曉書」做推薦、淡江大學圖書館的 AI 客服「小書僮」。</p>
+<p>預約流程也有在改善。北市圖把通閱運送從每週一次增加到週一至週五每天運送，預約書等待時間從 10 天以上縮短到 3 至 4 天；部分熱門書借期縮短為 14 天。新北市圖則改用「題名預約」，讀者不用挑條碼號，系統自動配對最快能借到的那一本。</p>
+<p>排隊的需求有多大，看預約量就知道。北市圖 2025 年全年預約 4,127,184 冊，全年外借 13,413,178 冊，等於大約每借出 3 本書，就有 1 本是先預約排隊來的。熱門書排隊更明顯：2025 年非文學類借閱第 1 名《持續買進》被借了 1,866 次，文學類第 1 名《世界上最透明的故事》也有 1,651 次，這類書的複本數遠遠跟不上需求。</p>
+<p>讀者的年齡分布也值得注意。北市圖 2025 年 35 歲以上讀者借了 72.30% 的書，銀髮族借閱量比前一年成長 12.63%。這代表介面不能只為年輕人設計，字要夠大、操作要夠簡單。</p>
+<p><strong>國外：Libby 已經做到「預估等待時間」</strong></p>
+<p>OverDrive 的 Libby 是我找到最接近的參考。它在預約清單上直接顯示讀者的順位、預估等待時間、館藏複本數和等待人數。不過它的估算也被館員指出不太準，常常卡在「約兩週」，因為用的是全美讀者平均借閱天數，而不是每本書自己的借還紀錄。另外 Libby 只處理電子書，實體書的書架位置它管不到。</p>
+<p>閱讀社群這塊，Goodreads、StoryGraph、Fable 都很成熟。StoryGraph 偏重個人閱讀數據與推薦，Fable 主打線上讀書會和分章節的討論區。但它們的書單跟你家附近圖書館有沒有這本書完全無關，也不會幫你找同校、同社區可以見面的人。</p>
+<p><strong>技術瓶頸與服務缺口</strong></p>
+<p>整理下來，我看到三個缺口：</p>
+<ol>
+<li>RFID 資料停在「借還」這一步。系統知道書被還了，但沒有用這些紀錄去推算「下一位大概幾天後能拿到」，也很少把書架層位即時呈現給讀者。</li>
+<li>推薦和館藏脫鉤。網路上的推薦書單很多，但讀者真正想知道的是「館內現在借得到的、跟我興趣接近的書」。</li>
+<li>共讀社群和實體圖書館脫鉤。線上讀書會 App 找得到全世界的書友，卻找不到同一棟宿舍、同一個社區的人。</li>
+</ol>
+<p><strong>類似產品與競爭者比較</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>產品</th>
+<th>類型</th>
+<th>做得好的地方</th>
+<th>跟我的差別</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>各館 OPAC／北市圖 iRead App</td>
+<td>館方查詢系統</td>
+<td>館藏完整、可預約</td>
+<td>只顯示順位，不估等待天數；沒有書架位置圖與共讀功能</td>
+</tr>
+<tr>
+<td>Libby（OverDrive）</td>
+<td>電子書借閱 App</td>
+<td>顯示順位與預估等待時間</td>
+<td>只限電子書；估算用全國平均</td>
+</tr>
+<tr>
+<td>Goodreads／StoryGraph</td>
+<td>閱讀紀錄與推薦</td>
+<td>使用者多、推薦與統計細</td>
+<td>不連館藏，推薦的書不一定借得到</td>
+</tr>
+<tr>
+<td>Fable</td>
+<td>線上讀書會</td>
+<td>分章節討論、社群活躍</td>
+<td>不做在地媒合，也不連圖書館</td>
+</tr>
+<tr>
+<td>智慧書架、AI 書牆等設備</td>
+<td>館內硬體</td>
+<td>盤點與定位精準</td>
+<td>資料多半只給館員用，讀者看不到</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SWOT 分析</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>有利</th>
+<th>不利</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>內部</td>
+<td><strong>優勢 S</strong>：不用新增硬體，直接用館方已有的 RFID；手機網頁免安裝；預估用每本書自己的資料，比全國平均準；推薦只推館內借得到的書</td>
+<td><strong>劣勢 W</strong>：一定要館方授權才拿得到即時資料；個人開發，資源有限；原型的推薦只認得字面相同的詞</td>
+</tr>
+<tr>
+<td>外部</td>
+<td><strong>機會 O</strong>：各縣市持續推動智慧圖書館；預約量大，排隊是普遍問題；銀髮讀者增加，需要更簡單的查詢方式</td>
+<td><strong>威脅 T</strong>：自動化系統廠商可能自己加做類似功能；借閱紀錄涉及個資，館方可能保守；公部門採購流程長</td>
+</tr>
+</tbody>
+</table></div>
+<p>我的切入點不是取代上面任何一個產品，而是把館方已經有的 RFID 資料往讀者端延伸，再接上推薦與在地共讀。</p>
+<h2 id="sec3">二、案例介紹</h2>
+<h3 id="sub4">2.1 解決方案與價值</h3>
+<p>平台暫定名稱是「書伴 BookMate」。概念很簡單：書一被還進還書箱，RFID 讀到的那一刻，資料就同步到雲端；排在下一位的人馬上收到通知，其他排隊的人看到的預估天數也跟著更新。同一份借還紀錄再拿去做推薦和共讀媒合。</p>
+<p>對不同的人，它的價值不一樣：</p>
+<ul>
+<li><strong>讀者</strong>：不用猜要等多久、不用在書庫繞圈，讀完一本有下一本可以接，想找人一起讀也有管道。</li>
+<li><strong>共讀社群</strong>：系統先幫忙找到興趣和時間對得上的人，發起人只要確認就好。</li>
+<li><strong>圖書館</strong>：多一個不用裝 App 的讀者服務入口；熱門書排隊多長、哪些時段最擠、哪些書整年沒人借，都變成看得到的數字，採購和排班可以有根據。</li>
+</ul>
+<p><strong>創新點</strong></p>
+<ol>
+<li>預估等待用「這本書自己」的借閱紀錄，並以區間顯示，而不是全國平均或單一日期。</li>
+<li>推薦結果一定是館內有的書，並標示現在能不能借，還會列出比對到的關鍵詞，讓讀者知道為什麼推薦。</li>
+<li>把線上讀書會的「找人」搬回實體圖書館：依分館與時段媒合，大家可以真的約在館內見面。</li>
+<li>讀者端是手機網頁，館方不用另外開發 App，讀者也不用安裝。</li>
+</ol>
+<h3 id="sub5">2.2 功能介紹：介面與關鍵功能</h3>
+<p>整個服務是手機網頁（響應式設計），掃 QR Code 或從圖書館官網點進來就能用，不需要下載 App。主要有七個頁面：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>讀者看到什麼</th>
+<th>背後用到的資料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>館藏即時狀態</td>
+<td>每本書「在架／外借／保留待取」，以及排隊人數</td>
+<td>RFID 借還紀錄、通閱物流狀態</td>
+</tr>
+<tr>
+<td>書架位置圖</td>
+<td>樓層平面圖上標出書架，以及第幾層、從入口怎麼走</td>
+<td>智慧書架或盤點時的 RFID 位置資料</td>
+</tr>
+<tr>
+<td>預約排隊</td>
+<td>目前順位、預估可借區間（例如「約 21 到 28 天」）</td>
+<td>該書歷史借閱天數、複本數、排隊人數</td>
+</tr>
+<tr>
+<td>個人閱讀紀錄</td>
+<td>借閱中的書、讀到哪裡、預約進度、今年讀了幾本</td>
+<td>借閱紀錄＋讀者自行輸入的進度</td>
+</tr>
+<tr>
+<td>智慧書單</td>
+<td>用一句話描述想讀的書，推薦館內有的書，並標示現在能不能借</td>
+<td>書籍簡介、標籤、借閱紀錄</td>
+</tr>
+<tr>
+<td>共讀小組媒合</td>
+<td>系統推薦 4 到 6 人的小組、建議書目與聚會時段</td>
+<td>讀者自己勾選的興趣標籤、可參加時段、常去分館</td>
+</tr>
+<tr>
+<td>館方數據儀表板</td>
+<td>熱門書排行、平均等待天數、借閱尖峰時段、冷門館藏、即時借還事件</td>
+<td>全部借還與預約紀錄（去識別化）</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表是正式上線時的完整服務。其中「即時館藏狀態」「書架位置圖」與「到書通知」需要館方的 RFID 與自動化系統資料，原型沒有自行編造這些資料，而是改成連到館藏查詢系統，以及讓讀者自己輸入數字的等待估算。</p>
+<p>原型各頁面的實際畫面（手機尺寸）：</p>
+<p>原型的實際畫面就是本頁最上方嵌入的互動原型，可以直接操作；也可以<a href="app.html">在新頁面開啟互動原型</a>。</p>
+<p><strong>各功能的操作流程</strong></p>
+<ol>
+<li><strong>找書</strong>：輸入書名、作者或關鍵字，或點「借閱排行」→ 點進詳細頁看簡介、真實借閱次數與簡介相近的書 → 按「到臺北市立圖書館查館藏與預約」，系統複製書名並開啟館藏查詢系統，在那裡看真實的館藏狀態並預約。</li>
+<li><strong>等待估算</strong>：在館藏查詢系統看到自己的預約順位、複本數、最早到期日後，填進「等待估算」→ 系統算出最晚大約幾天輪到你，並列出每一步怎麼算。</li>
+<li><strong>我的書房</strong>：在詳細頁按「加入我的書房」→ 拉進度條記錄讀到哪裡；拉到 100% 代表讀完，智慧書單會參考這本書。資料只存在自己的裝置。</li>
+<li><strong>智慧書單</strong>：在輸入框打一句話，或點範例句 → 系統列出相似度最高的書，每本都列出比對到的關鍵詞。</li>
+<li><strong>共讀媒合</strong>：勾選同意（預設不勾）→ 填暱稱、選興趣、時段和常去的分館 → 按「登記並媒合」→ 其他登記者中條件對得上的人會列成建議小組；也可以隨時刪除自己的登記。</li>
+<li><strong>館方儀表板</strong>：看北市圖 2025 年公開統計：全年外借與預約、各年齡層借閱量、熱門書排行、智慧圖書館外借冊數。</li>
+</ol>
+<p><strong>介面設計原則</strong></p>
+<ul>
+<li><strong>手機優先</strong>：所有頁面先以手機寬度設計，按鈕高度至少 44 像素，方便手指點選；電腦上會自動變成兩欄。</li>
+<li><strong>重要資訊放最大</strong>：等待估算最大的字是「最晚約 X 天」，因為這是讀者最想知道的。</li>
+<li><strong>計算過程攤開來</strong>：估算結果下方列出每一步怎麼算，讀者可以自己檢查。</li>
+<li><strong>照顧年長讀者</strong>：35 歲以上讀者借了七成以上的書，所以內文字級不小於 15 像素，操作不超過三步。</li>
+<li><strong>資料來源標清楚</strong>：每個數字都寫出來源；需要館方授權的資料，不用假資料代替。</li>
+<li><strong>支援深色模式</strong>：跟著手機系統設定自動切換。</li>
+</ul>
+<p>幾個我刻意做的設計：</p>
+<ul>
+<li>正式版的預估等待用「區間」而不是單一日期；原型只有讀者輸入的數字，所以顯示「最晚約幾天」，不假裝知道其他人什麼時候還書。</li>
+<li>推薦只推薦館藏書目裡的書，並列出比對到的關鍵詞。</li>
+<li>共讀媒合是「建議」不是「自動分組」，而且只顯示暱稱與興趣，使用者看過名單才決定要不要聯絡。</li>
+</ul>
+<h3 id="sub6">2.3 核心技術：特點、趨勢與架構</h3>
+<p>系統分成四層：感知層（RFID）、雲端資料層、AI 分析層、應用層。下面兩張圖分別是系統架構和一本書被還回之後會發生的事。</p>
+<figure><img src="image1.webp" alt="系統架構四層：感知層、雲端資料層、AI 分析層、應用層"><figcaption>圖 1　系統架構</figcaption></figure>
+
+<p>圖 1 的重點在第三層：前兩層多數圖書館已經有了，我新增的是把資料拿來預估、推薦和媒合。</p>
+<figure><img src="image2.webp" alt="還書後的處理流程：RFID 讀取、雲端更新、判斷是否有人預約、通知下一位或改為在架、寫入借閱紀錄"><figcaption>圖 2　還書後的處理流程</figcaption></figure>
+
+<p>圖 2 是一本書被還回來之後的流程。同一筆還書事件會同時觸發通知、重算排隊天數，並成為之後推薦與館方報表的資料。</p>
+<p><strong>一、RFID 即時借還與定位</strong></p>
+<p>圖書館用的 RFID 標籤是 13.56MHz 高頻、符合圖書館用的 ISO 標準，台灣多數公共圖書館已經在用，所以我不需要另外貼標籤，只要能讀到館方系統的借還事件。還書箱、自助借還機、智慧書架都是資料來源；書架位置則可以用智慧書架即時回報，沒有智慧書架的館就用館員定期以手持讀取器盤點的結果。</p>
+<p>每一筆 RFID 事件至少要有四個欄位：事件種類（借出、歸還、盤點）、標籤編號（EPC）、讀取器編號（代表在哪裡讀到）、時間。規劃的還書事件格式如下（角括號是欄位說明）：</p>
+<pre><code class="language-json">{&quot;event&quot;:&quot;RETURN&quot;, &quot;epc&quot;:&quot;&lt;標籤編號&gt;&quot;, &quot;reader&quot;:&quot;&lt;讀取器編號&gt;&quot;, &quot;ts&quot;:&quot;&lt;讀取時間&gt;&quot;, &quot;next&quot;:&quot;HOLD_SHELF 或 RESHELVE&quot;}
+</code></pre>
+<p><code>next</code> 是系統判斷後的下一步：有人預約就是 <code>HOLD_SHELF</code>（放到預約保留架），沒有就是 <code>RESHELVE</code>（上架）。</p>
+<p><strong>二、雲端資料庫與即時同步</strong></p>
+<p>借還事件透過 API 從圖書館自動化系統推到雲端，寫入資料庫後觸發通知。我規劃用一般的雲端服務（例如 Firebase 或 AWS）搭配關聯式資料庫，讀者端網頁用 WebSocket 或定時輪詢更新狀態。</p>
+<p>主要的資料表規劃如下：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>資料表</th>
+<th>主要欄位</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>books（書目）</td>
+<td>ISBN、書名、作者、分類、標籤、簡介</td>
+<td>一本書一筆，推薦用的文字來自這裡</td>
+</tr>
+<tr>
+<td>copies（複本）</td>
+<td>EPC、ISBN、所在分館、樓層、書架、層數、狀態、應還日</td>
+<td>一個實體複本一筆，狀態由 RFID 事件更新</td>
+</tr>
+<tr>
+<td>loans（借閱）</td>
+<td>讀者代碼、EPC、借出日、歸還日</td>
+<td>用來算每本書的歷史借閱天數</td>
+</tr>
+<tr>
+<td>holds（預約）</td>
+<td>讀者代碼、ISBN、預約時間、順位、狀態</td>
+<td>排隊順序與到館通知</td>
+</tr>
+<tr>
+<td>events（RFID 事件）</td>
+<td>事件種類、EPC、讀取器、時間</td>
+<td>原始事件紀錄，方便追查</td>
+</tr>
+<tr>
+<td>readers（讀者）</td>
+<td>讀者代碼、暱稱、是否同意媒合、興趣標籤、可參加時段</td>
+<td>不存真實姓名與密碼，身分由館方驗證</td>
+</tr>
+<tr>
+<td>clubs（共讀小組）</td>
+<td>小組編號、成員、時段、分館、選書</td>
+<td>媒合結果與確認狀態</td>
+</tr>
+</tbody>
+</table></div>
+<p>讀者端與館方端需要的 API 大致如下：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /books?q=關鍵字</code></td>
+<td>搜尋書目，回傳每本書的在架數與排隊人數</td>
+</tr>
+<tr>
+<td><code>GET /books/{ISBN}</code></td>
+<td>書籍詳細資料、各複本狀態、預估等待區間</td>
+</tr>
+<tr>
+<td><code>POST /holds</code>、<code>DELETE /holds/{id}</code></td>
+<td>預約與取消預約</td>
+</tr>
+<tr>
+<td><code>GET /me</code></td>
+<td>我的借閱、預約與閱讀進度</td>
+</tr>
+<tr>
+<td><code>GET /recommend?q=一句話</code></td>
+<td>智慧書單</td>
+</tr>
+<tr>
+<td><code>POST /clubs/match</code></td>
+<td>送出興趣與時段，取得建議小組</td>
+</tr>
+<tr>
+<td><code>POST /events</code></td>
+<td>RFID 中介程式送入借還事件（館方端）</td>
+</tr>
+<tr>
+<td><code>GET /admin/stats</code></td>
+<td>館方儀表板的統計數字</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>三、預估可借時間</strong></p>
+<p>我不用全國平均，而是看「這本書自己」過去的借閱天數。簡化後的估算方式是：</p>
+<div class="math">\[\text{預估等待天數} \approx \left\lceil \frac{\text{你的順位}}{\text{可流通複本數}} \right\rceil \times \bar{d}_{\text{該書}} + \text{調撥天數}\]</div>
+
+<p>正式版接上館方的借還紀錄後，d̄ 用這本書過去的借閱天數，並取第 25 和第 75 百分位當作區間的上下界。原型拿不到借還紀錄，所以只用讀者自己填的真實數字和館方規定，算出「最晚」的情況：</p>
+<ol>
+<li>讀者從館藏查詢系統抄下：預約順位、可流通複本數、外借中最早的到期日（不知道可以不填）、借期。</li>
+<li>算出還要輪幾輪：順位 ÷ 複本數，無條件進位。</li>
+<li>第一輪：到最早到期日還有幾天；沒填就以一整個借期計。</li>
+<li>之後每一輪都以一整個借期計（假設前面的人都借滿才還）。</li>
+<li>再加上調撥到取書館的天數，預設 4 天。</li>
+</ol>
+<p>借期與調撥天數用的是館方公開的規定：北市圖部分熱門書借期為 14 天，改為每天通閱運送後，預約書調撥約 3 至 4 天。因為每一輪都以借滿計，得到的是「最晚」的情況；有人提早還，實際會更快。</p>
+<p><strong>四、AI 推薦與共讀媒合</strong></p>
+<p>推薦的做法是把每本書的書名、標籤和簡介當成一份文件。中文沒有空格，所以先把文字切成兩個字一組的詞（例如「療癒小說」切成「療癒」「癒小」「小說」），並去掉「的、了、是」這類常見字，再用 TF-IDF 加權：一個詞在這本書出現得越多、在其他書出現得越少，權重就越高。讀者輸入一句「想讀溫暖療癒的小說」，也用同樣方法轉成向量，再算兩個向量的餘弦相似度：</p>
+<div class="math">\[\text{相似度}(q, d) = \frac{\sum_t w_{q,t} \, w_{d,t}}{\lVert w_q \rVert \, \lVert w_d \rVert}, \qquad w_{d,t} = (1 + \log tf_{d,t}) \times \log\frac{N+1}{df_t+1}\]</div>
+
+<p>最後的推薦分數 = 0.75 × 和讀者那句話的相似度 + 0.25 × 和讀者讀過的書的相似度，並排除已經讀過或正在借的書。畫面上會列出比對到的關鍵詞，讓讀者知道為什麼推薦這本。正式版可以把兩字切詞換成 BERT 類的中文語意模型，理解「壓力大」和「療癒」這類意思相近但字面不同的詞。</p>
+<p>共讀媒合的步驟：</p>
+<ol>
+<li>只從「已勾選同意」的讀者裡找。</li>
+<li>硬條件：至少有一個可聚會時段相同，而且至少有一個興趣標籤相同。</li>
+<li>排序分數 = 興趣標籤的重疊比例（交集 ÷ 聯集）+ 同分館加 0.3 分。</li>
+<li>取分數最高的 5 人，加上自己共 6 人；少於 3 人就提示「多選一個時段或興趣」。</li>
+<li>聚會時段選大家最多人有空的那一個。</li>
+<li>選書：排除成員讀過的書，挑簡介和大家共同興趣最接近、複本數多的書。</li>
+</ol>
+<p><strong>技術趨勢</strong></p>
+<p>圖書館界現在的方向很明顯是 RFID 加 AI：韓國的智慧圖書館把自助借還、無人圖書館和 AI 應用整合在一起，中華民國圖書館學會也在 2026 年組團去參訪。國內像桃園青埔智慧科技圖書館也已經把 AI 書牆放進館內。我的差別是把這些能力搬到讀者的手機上。</p>
+<p><strong>位置與上下游關聯</strong></p>
+<p>在時間上，我卡在「借還之間」這段空檔：書被借走到被還回的這幾週，原本讀者只能乾等，我把這段時間變成可預期的。在空間上，我把館內的書架位置延伸到讀者手機上，到館之前就知道要走去哪。上游是 RFID 設備商和圖書館自動化系統廠商（我需要他們的資料介面），下游是讀者、讀書會，以及會參考借閱數據的出版社與書商。</p>
+<h3 id="sub7">2.4 服務模式</h3>
+<p><strong>商業模式</strong>：B2B2C。我把系統賣給圖書館（B），由圖書館提供給讀者（C）免費使用。讀者端不放廣告，因為圖書館是公共服務，放廣告會讓館方很難採用。</p>
+<p><strong>商業模式九宮格</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目標客群</td>
+<td>付費方：大學圖書館、公共圖書館；使用者：讀者、讀書會</td>
+</tr>
+<tr>
+<td>價值主張</td>
+<td>讀者知道還要等多久、書在哪、讀什麼、跟誰讀；館方得到採購與排班的數據</td>
+</tr>
+<tr>
+<td>通路</td>
+<td>圖書館官網連結、館內 QR Code、借閱證登入頁</td>
+</tr>
+<tr>
+<td>顧客關係</td>
+<td>試辦期駐點協助、每月數據報告、館員操作說明</td>
+</tr>
+<tr>
+<td>收益流</td>
+<td>系統訂閱年費、導入串接費、進階數據報告</td>
+</tr>
+<tr>
+<td>關鍵資源</td>
+<td>預估與推薦演算法、與自動化系統的串接程式、雲端平台</td>
+</tr>
+<tr>
+<td>關鍵活動</td>
+<td>系統開發與維護、各館資料串接、資料分析</td>
+</tr>
+<tr>
+<td>關鍵夥伴</td>
+<td>圖書館、自動化系統廠商、RFID 設備商</td>
+</tr>
+<tr>
+<td>成本結構</td>
+<td>雲端主機與資料庫、開發與維護人力、導入時的串接人力、客服</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>獲利模式</strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>收入來源</th>
+<th>對象</th>
+<th>方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系統訂閱費</td>
+<td>大學圖書館、公共圖書館</td>
+<td>依館藏量與分館數分級，按年收費</td>
+</tr>
+<tr>
+<td>導入與串接服務</td>
+<td>首次導入的館</td>
+<td>一次性收費，協助串接自動化系統 API</td>
+</tr>
+<tr>
+<td>進階數據報告</td>
+<td>館方採購、出版社</td>
+<td>去識別化的借閱趨勢分析，例如各類別等待天數</td>
+</tr>
+</tbody>
+</table></div>
+<p>收費級距的初步想法如下（金額為假設，實際需和館方討論）：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>適用</th>
+<th>年費（假設）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單館方案</td>
+<td>館藏 30 萬冊以下的大學或單一社區館</td>
+<td>約 6 萬元</td>
+</tr>
+<tr>
+<td>多館方案</td>
+<td>有 2 到 10 個分館的系統</td>
+<td>約 15 萬元</td>
+</tr>
+<tr>
+<td>城市方案</td>
+<td>10 個分館以上的縣市圖書館</td>
+<td>30 萬元起，依規模議價</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>雲端成本試算</strong></p>
+<p>為了確認收費級距合不合理，我用 Google Cloud 公開的價格，試算系統每個月要付多少雲端費用。資料庫用 Firestore，後端用 Cloud Run，到書通知用 Firebase 的手機推播（FCM）。單價與免費額度如下：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>免費額度</th>
+<th>超過後的單價（美元）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firestore 讀取</td>
+<td>每天 5 萬次</td>
+<td>每 10 萬次 0.03</td>
+</tr>
+<tr>
+<td>Firestore 寫入</td>
+<td>每天 2 萬次</td>
+<td>每 10 萬次 0.09</td>
+</tr>
+<tr>
+<td>Firestore 儲存</td>
+<td>1 GiB</td>
+<td>每 GiB 每小時 0.0002</td>
+</tr>
+<tr>
+<td>Cloud Run 請求</td>
+<td>每月 200 萬次</td>
+<td>每 100 萬次 0.40</td>
+</tr>
+<tr>
+<td>Cloud Run CPU</td>
+<td>每月 18 萬 vCPU 秒</td>
+<td>每 vCPU 秒 0.000024</td>
+</tr>
+<tr>
+<td>Cloud Run 記憶體</td>
+<td>每月 36 萬 GiB 秒</td>
+<td>每 GiB 秒 0.0000025</td>
+</tr>
+<tr>
+<td>手機推播（FCM）</td>
+<td>不收費</td>
+<td>不收費</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用量是我自己估的：每一次借閱產生 4 次寫入（借出、歸還各更新一次狀態、各寫一筆紀錄），讀者查詢約 100 次讀取、15 次後端請求；每一筆預約產生 3 次寫入、30 次讀取、10 次請求；每次請求用 0.1 vCPU 秒、0.05 GiB 秒；每筆紀錄 1 KB。匯率用臺灣銀行 2026 年 12 月初的美元即期匯率，約 33 元。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>規模</th>
+<th>年外借／年預約</th>
+<th>每月寫入</th>
+<th>每月讀取</th>
+<th>每月雲端費用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>北市圖全市（2025 年實際量）</td>
+<td>13,413,178／4,127,184 冊</td>
+<td>約 550 萬次</td>
+<td>約 1.22 億次</td>
+<td>約 96 美元（約 3,200 元），一年約 3.8 萬元</td>
+</tr>
+<tr>
+<td>單一館（假設）</td>
+<td>20 萬／4 萬冊</td>
+<td>約 7.7 萬次</td>
+<td>約 177 萬次</td>
+<td>幾乎都在免費額度內，每月不到 10 元</td>
+</tr>
+</tbody>
+</table></div>
+<p>算完有三個發現：</p>
+<ol>
+<li>雲端主機和資料庫不是主要成本。就算是北市圖整個城市的借還量，一年也不到 4 萬元，約是城市方案年費（30 萬元起）的 13%。</li>
+<li>真正花錢的是人：串接各館的自動化系統、維護和客服。如果一名全職工程師一年的人事成本是 90 萬元（假設），要有 15 個單館方案或 6 個多館方案才打得平，所以推廣時要優先爭取多館方案。</li>
+<li>到書通知如果用 LINE 官方帳號發，超過方案額度後每則加購約 0.2 元起。以北市圖每月約 34 萬筆預約計算，光是通知每月就要約 6.9 萬元，是全部雲端費用的 20 倍以上。所以通知預設用免費的手機推播或 Email，LINE 留給館方當加購選項。</li>
+</ol>
+<p><strong>服務流程</strong>：館方簽約 → 我串接館方自動化系統與 RFID 資料 → 匯入書目、樓層平面圖 → 讀者以借閱證登入開始使用 → 每月提供館方數據報告。</p>
+<p><strong>推廣策略</strong>：先從一所大學圖書館試辦，因為校園讀者集中、讀書會需求明顯，也比較容易收集回饋。試辦成果（例如預估準確度、讀者使用率）整理成案例，再拿去和公共圖書館洽談。</p>
+<p><strong>發展時程</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>時間</th>
+<th>目標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原型</td>
+<td>2026 年 12 月（已完成）</td>
+<td>手機網頁原型，只用公開資料與讀者自己提供的資料，不含模擬資料</td>
+</tr>
+<tr>
+<td>試辦</td>
+<td>第 1 到 6 個月</td>
+<td>一所大學圖書館；串接真實借還資料，驗證預估準確度與媒合意願</td>
+</tr>
+<tr>
+<td>改版</td>
+<td>第 7 到 9 個月</td>
+<td>依回饋調整；推薦換成語意模型；加入到書推播</td>
+</tr>
+<tr>
+<td>推廣</td>
+<td>第 10 個月以後</td>
+<td>洽談公共圖書館多館方案</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec4">三、可行性評估與實作原型</h2>
+<h3 id="sub8">3.1 可行性與技術評估</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>評估</th>
+<th>我的處理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技術</td>
+<td>高。RFID 與自助借還在國內已普及，不需新增硬體；推薦與向量比對都有現成工具</td>
+<td>先只讀取借還事件，不改動館方原系統</td>
+</tr>
+<tr>
+<td>系統串接</td>
+<td>中。各館自動化系統廠商不同，API 開放程度不一</td>
+<td>先做一套標準介面，各館個別寫轉接程式</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>中。主要是雲端主機與串接人力；讀者端是網頁，省下雙平台 App 開發與上架</td>
+<td>試辦期用雲端免費額度，正式上線再依館規模計價</td>
+</tr>
+<tr>
+<td>預估準確度</td>
+<td>中。讀者不一定準時還書，續借也會打亂估算</td>
+<td>用區間顯示，並隨每次借還事件重算</td>
+</tr>
+<tr>
+<td>隱私與法規</td>
+<td>需特別注意。借閱紀錄可以看出一個人的興趣與想法，屬於敏感資料，須符合個人資料保護法</td>
+<td>推薦與媒合採「讀者主動開啟」；媒合只顯示暱稱與興趣標籤；館方報表全部去識別化</td>
+</tr>
+<tr>
+<td>使用意願</td>
+<td>待驗證。讀者是否願意被媒合、館方是否願意付費</td>
+<td>試辦時做問卷與訪談，再調整功能</td>
+</tr>
+</tbody>
+</table></div>
+<p>隱私是我考慮最久的一點。一開始我想讓系統直接「根據借閱紀錄自動分組」，後來覺得不妥：有人不想讓別人知道自己在讀什麼。所以改成預設關閉，讀者自己勾選要分享哪些興趣標籤，系統只用這些標籤做媒合。</p>
+<p><strong>風險與對策</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>風險</th>
+<th>可能的影響</th>
+<th>對策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>館方不願開放資料</td>
+<td>拿不到即時狀態，核心功能無法運作</td>
+<td>先只讀不寫，降低館方疑慮；從大學圖書館開始談</td>
+</tr>
+<tr>
+<td>預估不準</td>
+<td>讀者不再相信系統</td>
+<td>顯示區間、說明估算依據，並記錄實際等待天數持續校正</td>
+</tr>
+<tr>
+<td>書被放錯位置</td>
+<td>書架位置圖帶讀者走錯地方</td>
+<td>提醒「不在架上請洽館員」，並用盤點資料定期更新</td>
+</tr>
+<tr>
+<td>個資外洩</td>
+<td>傷害讀者信任，也有法律責任</td>
+<td>不存真實姓名與密碼、資料加密、館方報表去識別化</td>
+</tr>
+<tr>
+<td>媒合沒人參加</td>
+<td>共讀功能閒置</td>
+<td>先和既有讀書會合作，把他們的活動放進平台</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sub9">3.2 實作原型</h3>
+<p>原型以 HTML、CSS、JavaScript 製作，是一個手機與電腦都能開的網站，不需要安裝。原型<strong>不使用任何模擬資料</strong>，每一項資料都有明確來源：</p>
+<ul>
+<li><strong>公開資料</strong>：共 54 本書。北市圖 2025 年文學類與非文學類借閱前 20 名全部收錄，加上電子書排行與國資圖排行上的書，共 44 本有公開借閱紀錄；其餘 10 本是我選的經典或主題書，畫面上不標借閱紀錄，詳細頁顯示真實借閱次數；館方儀表板是北市圖 2025 年的全年外借、預約、各年齡層借閱量與智慧圖書館外借冊數；借期與調撥天數來自北市圖館訊。</li>
+<li><strong>連到館方系統</strong>：每本書都有「到臺北市立圖書館查館藏與預約」按鈕，會複製書名並開啟北市圖館藏查詢系統，讀者在那裡看到的就是真實狀態。</li>
+<li><strong>讀者自己提供</strong>：等待估算用讀者從查詢系統抄來的數字；我的書房只記錄讀者自己加入的書；共讀媒合只配對真正來登記的讀者，登記資料存在雲端，所有登記者共用。</li>
+<li><strong>自行撰寫</strong>：每本書的簡介是我自己寫的內容摘要，用來做文字相似度計算，不是資料；沒把握內容的 3 本書就不寫簡介，避免寫錯。</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>頁面</th>
+<th>原型中可以操作的部分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找書</td>
+<td>依書名、作者、關鍵字搜尋，或看「借閱排行」</td>
+</tr>
+<tr>
+<td>書籍詳細頁</td>
+<td>簡介、真實借閱次數、簡介相近的書、連到北市圖查館藏與預約、加入我的書房、帶到等待估算</td>
+</tr>
+<tr>
+<td>等待估算</td>
+<td>輸入順位、複本數、最早到期日、借期與調撥天數，算出最晚等待天數並列出計算過程</td>
+</tr>
+<tr>
+<td>我的書房</td>
+<td>加入的書可拉進度條，讀完後智慧書單會參考這本書；資料只存在自己的裝置</td>
+</tr>
+<tr>
+<td>智慧書單</td>
+<td>用一句話描述想讀的書，系統以 TF-IDF 相似度推薦，並列出比對到的關鍵詞</td>
+</tr>
+<tr>
+<td>共讀媒合</td>
+<td>勾選同意後登記暱稱、興趣、時段與分館；與其他真正登記的讀者比對，列出建議小組；可刪除自己的登記</td>
+</tr>
+<tr>
+<td>館方儀表板</td>
+<td>北市圖 2025 年公開統計</td>
+</tr>
+<tr>
+<td>資料來源</td>
+<td>列出每一項資料的來源，可把連結的圖書館改成學校圖書館</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用的技術：純 HTML、CSS、JavaScript，沒有用框架；推薦的 TF-IDF 與相似度計算全部在瀏覽器裡用 JavaScript 完成；長條圖用 HTML 與 CSS 畫；共讀登記使用網頁平台提供的雲端資料庫，每位讀者登入後只能修改自己的登記。</p>
+<p>成果網頁（含書面說明與互動原型）：就是本網頁，<a href="app.html">點這裡開啟互動原型</a>，手機與電腦瀏覽器都能開。</p>
+<h3 id="sub10">3.3 原型測試結果</h3>
+<p>我在原型上實際操作，記錄下面的結果（2026 年 12 月 13 日，書目擴充為 54 本後重新測試）。</p>
+<p><strong>智慧書單：輸入一句話，看前幾名推薦</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>輸入的句子</th>
+<th>前幾名推薦（相似度）</th>
+<th>比對到的關鍵詞</th>
+<th>我的判斷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推理小說，最好有反轉</td>
+<td>和魔女共度的七天（0.29）、你殺了誰（0.28）、嫌疑犯X的獻身（0.26）</td>
+<td>推理、小說</td>
+<td>正確，三本都是推理小說；「反轉」沒有作用</td>
+</tr>
+<tr>
+<td>想學理財但不想看太硬的書</td>
+<td>錢先花光，還是命先沒了？（0.40）、阿甘投資法（0.26）、致富心態（0.23）</td>
+<td>理財</td>
+<td>方向正確；第一名是沒寫簡介的書，內容短反而分數偏高</td>
+</tr>
+<tr>
+<td>提升專注力、改掉拖延</td>
+<td>Deep Work 深度工作力（0.33）</td>
+<td>專注</td>
+<td>正確；「拖延」沒有對到任何書</td>
+</tr>
+<tr>
+<td>想了解人工智慧會怎麼改變未來</td>
+<td>AI 2041（0.59）、原子習慣（0.06）</td>
+<td>人工智慧、未來、改變</td>
+<td>第一名正確；第二名只因為「改變」兩個字</td>
+</tr>
+<tr>
+<td>跟心理學有關、能理解自己的情緒</td>
+<td>蛤蟆先生去看心理師（0.38）、女兒是吸收媽媽情緒長大的（0.21）、設計的心理學（0.12）</td>
+<td>心理學、情緒、理解</td>
+<td>前兩名正確；《設計的心理學》只是書名有「心理學」</td>
+</tr>
+<tr>
+<td>最近壓力有點大，想讀溫暖、療癒一點的小說</td>
+<td>不便利的便利店 2（0.24）、山茶花文具店（0.24）、不便利的便利店（0.23）</td>
+<td>溫暖、療癒、小說</td>
+<td>正確；「壓力」沒有用到</td>
+</tr>
+<tr>
+<td>想讀驚悚懸疑的小說</td>
+<td>家弒服務（0.48）、小提琴家（0.20）、養心 卷壹（0.08）</td>
+<td>驚悚、懸疑、小說</td>
+<td>前兩名正確；第三名只對到「小說」</td>
+</tr>
+<tr>
+<td>想了解婚姻和夫妻關係</td>
+<td>老公怎麼還不去死（0.39）、已經不是一個人（0.15）、致富心態（0.06）</td>
+<td>婚姻、夫妻、關係</td>
+<td>前兩名正確；第三名只因為「關係」</td>
+</tr>
+<tr>
+<td>想讀一本跟做菜有關的書</td>
+<td>如何閱讀一本書（0.16）</td>
+<td>讀本</td>
+<td>錯誤。料理書的簡介寫的是「料理」「下廚」，系統不知道和「做菜」同義</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>等待估算：用計算器驗算</strong></p>
+<p>以下輸入的是驗算用的數字，不代表任何一本書的實際狀態：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>順位</th>
+<th>複本數</th>
+<th>最早到期日</th>
+<th>借期</th>
+<th>調撥</th>
+<th>結果</th>
+<th>人工驗算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>不填</td>
+<td>14 天</td>
+<td>4 天</td>
+<td>最晚約 32 天</td>
+<td>2 輪：14 + 14 × 1 + 4 = 32，相符</td>
+</tr>
+<tr>
+<td>19</td>
+<td>4</td>
+<td>不填</td>
+<td>14 天</td>
+<td>4 天</td>
+<td>最晚約 74 天</td>
+<td>5 輪：14 + 14 × 4 + 4 = 74，相符</td>
+</tr>
+</tbody>
+</table></div>
+<p>實際使用時，讀者把館藏查詢系統上的真實順位、複本數與到期日填進去即可。</p>
+<p><strong>共讀媒合</strong></p>
+<p>登記資料存在雲端，只有真正登記的讀者會被配對。報告完成時還沒有其他讀者登記，所以目前沒有實際配對結果；只有自己一人登記時，系統會顯示「還沒有對得上的人」，不會產生假的成員。</p>
+<p><strong>測試發現的問題</strong></p>
+<ol>
+<li>推薦只認得字面相同的詞，「壓力」「拖延」這種意思相關但字不同的詞完全沒作用。</li>
+<li>兩字切詞會切出「注力」「解自」這種沒有意義的詞，雖然不影響排名，但之後要改用正式的中文斷詞。</li>
+<li>書名裡的字也會影響推薦，例如《設計的心理學》因為書名有「心理學」被排到第二。</li>
+<li>等待估算只能算「最晚」的情況，因為拿不到每本書過去的借還紀錄；要算出比較準的區間，必須接上館方資料。</li>
+<li>共讀登記目前要先登入網頁平台的帳號；正式版要改用圖書館借閱證登入。</li>
+<li>同義詞對不到：輸入「做菜」時，系統找不到簡介寫「料理」「下廚」的書，反而因為句子裡「讀一本」切出的「讀本」，推薦了《如何閱讀一本書》。</li>
+<li>沒有簡介的書內容很短，只要書名或標籤對到一個詞，相似度就會偏高，例如《錢先花光，還是命先沒了？》在「理財」排第一。正式版要改用出版社提供的完整簡介。</li>
+</ol>
+<p>原型的限制我也很清楚：每本書的即時館藏狀態、書架位置與到書通知都需要館方授權，原型沒有這些功能，而是連到館藏查詢系統；推薦用的書籍簡介是我自己寫的摘要。</p>
+<h3 id="sub11">3.4 與真實圖書館的串接</h3>
+<p>即時館藏狀態只存在圖書館內部的自動化系統，沒有公開給一般人使用的介面，所以學生專題拿不到。這不是技術做不到，而是需要館方授權。正式上線時，串接方式規劃如下：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>要取得的資料</th>
+<th>來源</th>
+<th>串接方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>借還事件、複本狀態、應還日</td>
+<td>館方自動化系統、RFID 自助借還機</td>
+<td>自助借還設備常用的 SIP2 或 NCIP 通訊協定，或館方提供的 API</td>
+</tr>
+<tr>
+<td>書架位置</td>
+<td>智慧書架、館員盤點讀取器</td>
+<td>盤點結果定時上傳雲端</td>
+</tr>
+<tr>
+<td>書目與簡介</td>
+<td>館藏目錄、全國新書資訊網</td>
+<td>以 ISBN 對應書目</td>
+</tr>
+<tr>
+<td>借閱排行、年度統計</td>
+<td>圖書館公開報告、政府資料開放平臺</td>
+<td>定期匯入（原型已採用）</td>
+</tr>
+<tr>
+<td>讀者身分</td>
+<td>借閱證登入</td>
+<td>由館方帳號系統驗證，平台不另存密碼</td>
+</tr>
+</tbody>
+</table></div>
+<p>原型已經做到其中可以公開取得的部分：真實書目與排行、真實統計數據，以及從每本書直接連到館方的館藏查詢系統。</p>
+<h2 id="sec5">四、結論與未來展望</h2>
+<p>圖書館不缺資料，缺的是把資料轉成讀者聽得懂的答案。「外借中，預約 15 人」換成「大約 21 到 28 天後可以拿到」，再加上「這本書在 3 樓 H 架第 5 層」和「週三晚上有 5 個人想一起讀推理小說」，對讀者來說是完全不同的體驗。這些功能都建立在圖書館已經投入的 RFID 設備上，不需要重新買硬體，這也是我認為它做得起來的原因。</p>
+<p>接下來最需要驗證的有兩件事：等待時間的預估到底準不準，以及讀者願不願意為了找共讀夥伴分享自己的閱讀興趣。這兩件事都要等實際試辦才有答案。</p>
+<p><strong>未來可以加強的方向</strong></p>
+<ol>
+<li>推薦改用中文語意模型與正式斷詞，解決「壓力」「拖延」對不到的問題。</li>
+<li>共讀選書優先選現在借得到的書，並考慮成員各自常去的分館。</li>
+<li>到書通知接上 LINE 或 Email 推播。</li>
+<li>預估等待加入續借率與季節因素（例如期末考前借閱量增加）。</li>
+<li>館方儀表板加上「建議加購清單」：自動列出每本複本排隊超過 3 人的書。</li>
+</ol>
+<h2 id="sec6">參考資料</h2>
+<ol>
+<li>國家圖書館（2026）。<a href="https://nclfile.ncl.edu.tw/files/202604/7b00bdef-54f3-44c5-bd15-6605b053e09e.pdf">《114年臺灣閱讀風貌年度報告》</a>。</li>
+<li>國家圖書館（2025）。<a href="https://nclfile.ncl.edu.tw/files/202507/a3cc21f8-6a0a-409d-bff6-89e419848684.pdf">113年臺灣閱讀風貌：數位閱讀力崛起</a>。國家圖書館館訊 114 年第 2 期。</li>
+<li>臺北市立圖書館。<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/7115080/b8c2b191-5a23-4581-83de-940f039cc99b.pdf">2025 年北市圖閱讀報告</a>。</li>
+<li>臺北市立圖書館。<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/7115080/5da66579-c9ba-44a7-9968-bc5f7ae1b1e5.pdf">2024 年閱讀報告</a>。</li>
+<li>臺北市立圖書館。<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/21307/3411355/90a019aa-8234-476b-9940-2fd894687a30.pdf">114 年 5 月業務執行成果</a>。</li>
+<li>臺北市立圖書館。<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37525/8905823/e4a0c60c-6e16-484d-b623-67dca6975033.pdf">館訊 36 卷 4 期（通閱運送與預約書服務）</a>。</li>
+<li>臺北市立圖書館。<a href="https://www-ws.gov.taipei/001/Upload/430/relfile/37517/7096240/721eb8b6-cac9-4b10-a974-e9fabadd9097.pdf">館外預約書自助取書站使用規定</a>。</li>
+<li>新北市立圖書館。<a href="https://www.library.ntpc.gov.tw/download/cc909a9bd1e64bd69113e6d2202f772c">題名預約機制說明</a>。</li>
+<li>國家圖書館。<a href="https://nclfile.ncl.edu.tw/files/202310/8b46f7ef-98f4-4c3a-aa81-6f0e79512bfd.pdf">中華民國一一一年圖書館年鑑：智慧自助服務</a>。</li>
+<li>國家圖書館。<a href="https://nclfile.ncl.edu.tw/files/202511/099c7234-62a8-40dc-a408-b643982166c0.pdf">圖書館年鑑：國資圖「曉書」與淡江大學「小書僮」</a>。</li>
+<li>桃園市立圖書館相關資料。<a href="https://nclfile.ncl.edu.tw/files/202512/702c35e4-dedc-4f89-ba96-a67c9379df42.pdf">全市 41 館 RFID 建置與青埔智慧科技圖書館</a>；<a href="https://wantrich.chinatimes.com/news/20250910900109-420501">工商時報報導</a>。</li>
+<li>iThome。<a href="https://www.ithome.com.tw/news/58606">高雄市圖無人圖書館與 RFID 標準</a>。</li>
+<li>中華民國圖書館學會。<a href="https://www.klms.ntou.edu.tw/attachments/article/5933/參訪團簡介.odt">2026 韓國智慧圖書館暨 AI 科技參訪團簡介</a>。</li>
+<li>聯合新聞網（2026）。<a href="https://udn.com/news/story/6885/9459289">國圖 114 年臺灣閱讀風貌借閱排行報導</a>。</li>
+<li>聯合新聞網。<a href="https://udn.com/news/story/6885/8513154">國臺圖 113 年借閱排行榜</a>。</li>
+<li>OverDrive。<a href="https://help.libbyapp.com/6104.htm">Libby Help：查看預約順位</a>；<a href="https://www.libbylife.com/blog/2025-09-17-everything-you-need-to-know-about-holds-in-the-libby-app">Libby 預約說明</a>。</li>
+<li>Baltimore County Public Library。<a href="https://bcpl.libanswers.com/downloadables/faq/438545">Libby 等待時間說明</a>。</li>
+<li>Penguin Random House News for Authors。<a href="https://authornews.penguinrandomhouse.com/a-deep-dive-on-new-reader-platforms-fable-and-storygraph/">Fable 與 StoryGraph 介紹</a>。</li>
+<li>TechCrunch（2026）。<a href="https://techcrunch.com/2026/10/25/5-best-apps-track-reading-discover-new-books/">5 best apps to track reading and discover new books</a>。</li>
+<li>Google Cloud（2026）。<a href="https://cloud.google.com/firestore/pricing">Firestore pricing</a>；<a href="https://cloud.google.com/run/pricing">Cloud Run pricing</a>。</li>
+<li>Firebase（2026）。<a href="https://firebase.google.com/products/cloud-messaging">Firebase Cloud Messaging</a>（推播不收費）。</li>
+<li>Omnichat（2026）。<a href="https://blog.omnichat.ai/tw/line-2-0-official-account-pricing/amp/">LINE 官方帳號費用 2026</a>；uptogo，<a href="https://uptogo.com.tw/?p=1584796">LINE 官方帳號群發訊息收費標準</a>。</li>
+<li>臺灣銀行（2026）。<a href="https://rate.bot.com.tw/xrt/quote/day/">美金牌告匯率（2026 年 12 月 7 日）</a>。</li>
+</ol>
+  </article>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  const g = document.querySelector('.gallery'); if (g) g.id = 'gallery';
+  try { renderMathInElement(document.getElementById('doc'), {delimiters:[{left:'\\[', right:'\\]', display:true}], throwOnError:false}); } catch (e) {}
+}
+</script>
+</body>
+</html>
